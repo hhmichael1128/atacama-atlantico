@@ -2,7 +2,7 @@
 // The page: network first, so updates show up; the saved copy when offline.
 // App files and Leaflet: saved on install.
 // Map tiles: saved as you view them (no bulk download), capped at MAX_TILES.
-const VERSION = '2026-12-15e';
+const VERSION = '2026-12-15f';
 const CORE = 'core-' + VERSION;
 const TILES = 'tiles-v1';
 const MAX_TILES = 3000;
@@ -15,7 +15,7 @@ const TILE_HOSTS = ['tile.openstreetmap.org', 'tile.opentopomap.org', 'services.
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CORE);
-    await c.addAll(APP_FILES);
+    await c.addAll(APP_FILES.map((u) => new Request(u, { cache: 'reload' })));
     await Promise.all(CDN_FILES.map(async (u) => {
       try { const r = await fetch(new Request(u, { mode: 'cors' })); if (r.ok) await c.put(u, r); } catch (err) {}
     }));
@@ -42,7 +42,8 @@ async function pageFirst(req) {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch(req, { signal: ctl.signal });
+    // GitHub Pages tells browsers to reuse a page for 10 minutes; ask the server every time instead
+    const r = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin', signal: ctl.signal });
     clearTimeout(t);
     if (r.ok) await c.put('./index.html', r.clone());
     return r;

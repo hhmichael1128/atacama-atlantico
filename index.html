@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EDEFEA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -212,6 +212,106 @@ footer{padding:28px 0 56px;font-size:.78rem;color:var(--soft)}
   details.sec>summary{flex-wrap:wrap;padding:18px 0}
   .sdesc{flex-basis:100%;order:3}
 }
+
+
+/* App shell: tabs, pushed screens, one-line rows. Only applies once the script adds html.app */
+html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.app body{padding:0;-webkit-tap-highlight-color:transparent}
+html.app body>header.hero,html.app body>section,html.app body>main,html.app body>footer{display:none}
+#shell{position:fixed;inset:0;background:var(--salt)}
+.views{position:absolute;inset:0}
+.view{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.view.on{visibility:visible}
+.scroller{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.vh{padding:calc(14px + env(safe-area-inset-top)) 18px 4px}
+.vh .eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.vh h1{font-family:var(--serif);font-weight:400;font-size:2.05rem;line-height:1.1;margin:2px 0 0}
+.vbody{padding:6px 18px 0}
+.vbody>h3:first-child{margin-top:8px}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+  background:rgba(237,239,234,.86);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
+  border-top:1px solid var(--line)}
+.tabbar button{position:relative;flex:1;border:0;background:none;font:600 .66rem/1.1 -apple-system,BlinkMacSystemFont,sans-serif;
+  color:#8B958C;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;cursor:pointer}
+.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--copper)}
+.tabbar .badge{position:absolute;top:0;left:calc(50% + 5px);min-width:16px;height:16px;border-radius:8px;
+  background:var(--copper);color:#fff;font-size:.6rem;line-height:16px;text-align:center;padding:0 4px}
+
+/* pushed screens */
+.stack{position:absolute;inset:0;pointer-events:none;z-index:20}
+.screen{position:absolute;inset:0;background:var(--salt);transform:translateX(102%);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:auto;box-shadow:-8px 0 24px rgba(31,36,33,.10)}
+.screen.in{transform:none}
+.screen.drag{transition:none}
+.nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:6px;
+  padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  background:rgba(237,239,234,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--rule)}
+.nav .back{border:0;background:none;color:var(--copper);font:500 1rem -apple-system,BlinkMacSystemFont,sans-serif;
+  padding:6px 6px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.nav .back::before{content:"";width:10px;height:10px;border-left:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+.nav .ttl{flex:1;text-align:center;font-weight:600;font-size:.95rem;margin-right:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .scroller{top:0;padding-top:calc(54px + env(safe-area-inset-top))}
+.screen .vbody{padding-top:10px}
+.edge{position:absolute;left:0;top:0;bottom:0;width:22px;z-index:6}
+
+/* one-line rows that open on tap */
+.row.fold{cursor:pointer;grid-template-columns:54px 6px 1fr 14px}
+.row.fold .more{display:none}
+.row.fold.open .more{display:inline}
+.row.fold .fchev,.bk.fold .fchev,.glist .fchev{width:8px;height:8px;border-right:1.8px solid #A8B0A4;border-bottom:1.8px solid #A8B0A4;
+  transform:rotate(45deg);margin-top:6px;transition:transform .2s}
+.row.fold.open .fchev,.bk.fold.open .fchev{transform:rotate(-135deg);margin-top:10px}
+.row.today{background:linear-gradient(90deg,rgba(140,90,60,.08),transparent)}
+html.app .strip{margin-top:14px}
+
+/* bookings as a list */
+html.app .bklist{display:block;margin:6px 0 0;border-top:1px solid var(--rule)}
+.bk.fold{cursor:pointer;background:none;border:0;border-bottom:1px solid var(--rule);border-left:3px solid var(--line);
+  padding:11px 4px 11px 12px;display:grid;grid-template-columns:1fr auto 14px;column-gap:10px;align-items:center}
+.bk.fold.done{border-left-color:var(--verdigris)}
+.bk.fold.todo{border-left-color:#C9B48F}
+.bk.fold .bk-top{display:contents}
+.bk.fold .bk-kind{grid-column:1;grid-row:1;font-size:.62rem}
+.bk.fold .bk-status{grid-column:2;grid-row:1/span 2;margin:0}
+.bk.fold .fchev{grid-column:3;grid-row:1/span 2;margin:0}
+.bk.fold .bk-title{grid-column:1;grid-row:2}
+.bk.fold .bk-by,.bk.fold .bk-ref,.bk.fold .bk-detail,.bk.fold .bk-link{grid-column:1/-1;display:none}
+.bk.fold.open .bk-by,.bk.fold.open .bk-ref,.bk.fold.open .bk-detail{display:block}
+.bk.fold.open .bk-link{display:inline-block;justify-self:start}
+html.app h3 .backcal,html.app .backcal.solo{display:none}
+.bksum{font-size:.9rem;color:var(--soft);margin:2px 0 0}.bksum b{color:var(--basalt)}
+.seg{display:flex;background:#E1E5DD;border-radius:9px;padding:2px;margin:12px 0 2px}
+.seg button{flex:1;border:0;background:none;border-radius:7px;padding:6px 0;font:600 .8rem -apple-system,BlinkMacSystemFont,sans-serif;color:var(--soft);cursor:pointer}
+.seg button.on{background:#fff;color:var(--basalt);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.onlyopen .bk.done{display:none}
+.onlyopen .bkgroup.allDone{display:none}
+
+/* guide list */
+.glist{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--rule)}
+.glist li{display:grid;grid-template-columns:1fr 14px;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
+.glist .gt{font-family:var(--serif);font-size:1.22rem;line-height:1.15}
+.glist .gd{font-size:.8rem;color:var(--soft);margin-top:2px}
+.glist .fchev{transform:rotate(-45deg);margin:0}
+
+/* today */
+.hero2{margin:6px 0 10px;padding:16px 16px 14px;border-radius:14px;color:#fff;background:var(--pacific)}
+.hero2 .big{font-family:var(--serif);font-size:1.8rem;line-height:1.1}
+.hero2 .sub{font-size:.85rem;opacity:.88;margin-top:4px}
+.hero2.c-des{background:var(--c-des)}.hero2.c-bol{background:var(--c-bol)}.hero2.c-scl{background:var(--c-scl)}
+.hero2.c-pde{background:var(--c-pde)}.hero2.c-move{background:var(--c-move)}
+.sect{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:22px 0 4px}
+.today-row .strip{margin-top:0}
+.btnrow{display:flex;gap:8px;margin:14px 0 4px}
+.btnrow button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;
+  font:600 .85rem -apple-system,BlinkMacSystemFont,sans-serif;color:var(--basalt);cursor:pointer}
+html.app #offline-note{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+html.app .calbar{padding:4px 0 14px;border-bottom:0}
+html.app .hmeta{font-size:.82rem}
 
 </style>
 </head>
@@ -911,6 +1011,306 @@ revealHash();
 document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{
   if(d.open)setTimeout(()=>MAPS.forEach(([m,b,p])=>{m.invalidateSize();m.fitBounds(b,{padding:p});}),80);
 }));
+</script>
+<script>
+/* App shell for the itinerary: tabs, pushed screens with edge-swipe back, one-line rows. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  var hero = $('body > header.hero'), cal = $('#calendar'), overview = $('body > section.overview'), footer = $('body > footer');
+  if (!hero || !cal) return;
+  document.documentElement.classList.add('app');
+
+  /* ---------- sections from the page ---------- */
+  var SEC = {};
+  $$('main details.sec').forEach(function (d) {
+    var t = $('.stitle', d).textContent.trim();
+    SEC[t] = { body: $('.sbody', d), desc: ($('.sdesc', d) || {}).textContent || '' };
+  });
+  var cells = $$('#calendar a.cell.on');
+  var strip = $('.strip', SEC['Day by day'].body);
+  var rows = $$('.row', strip);
+  var REGION = { 'c-move': 'In transit', 'c-des': 'Atacama Desert', 'c-bol': 'Bolivia tour', 'c-scl': 'Santiago', 'c-pde': 'Uruguay' };
+  function regionOf(cell) { for (var k in REGION) if (cell.classList.contains(k)) return k; return 'c-move'; }
+
+  /* ---------- one-line rows ---------- */
+  function foldRow(r) {
+    if (r.classList.contains('fold')) return r;
+    var tx = $('.tx', r), first = tx && tx.querySelector('b');
+    if (!first) return r;
+    var more = el('span', 'more');
+    while (first.nextSibling) more.appendChild(first.nextSibling);
+    tx.appendChild(more);
+    r.appendChild(el('span', 'fchev'));
+    r.classList.add('fold');
+    return r;
+  }
+  function foldCard(c) {
+    if (c.classList.contains('fold')) return c;
+    c.appendChild(el('span', 'fchev'));
+    c.classList.add('fold');
+    return c;
+  }
+  rows.forEach(foldRow);
+  $$('.bk', SEC['Bookings'].body).forEach(foldCard);
+
+  /* ---------- shell ---------- */
+  var ICONS = {
+    today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    days: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg>',
+    bookings: '<svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14.5 6v12" stroke-dasharray="1.6 2"/></svg>',
+    guide: '<svg viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>'
+  };
+  var TABS = [['today', 'Today'], ['days', 'Days'], ['bookings', 'Bookings'], ['guide', 'Guide']];
+  var shell = el('div'); shell.id = 'shell';
+  var views = el('div', 'views'); shell.appendChild(views);
+  var bar = el('nav', 'tabbar'); shell.appendChild(bar);
+  var V = {};
+  TABS.forEach(function (t) {
+    var v = el('section', 'view'); v.dataset.tab = t[0];
+    var sc = el('div', 'scroller'); var vh = el('header', 'vh'); vh.appendChild(el('h1', null, t[1]));
+    var vb = el('div', 'vbody'); sc.appendChild(vh); sc.appendChild(vb); v.appendChild(sc);
+    var st = el('div', 'stack'); v.appendChild(st);
+    views.appendChild(v);
+    var b = el('button', null, ICONS[t[0]] + '<span>' + t[1] + '</span>'); b.dataset.tab = t[0];
+    bar.appendChild(b);
+    V[t[0]] = { view: v, scroller: sc, head: vh, body: vb, stack: st, btn: b };
+  });
+  document.body.insertBefore(shell, document.body.firstChild);
+
+  /* ---------- Days ---------- */
+  var hmeta = $('.hmeta', hero);
+  V.days.head.insertBefore(el('div', 'eyebrow', 'Atacama to Atlantico'), V.days.head.firstChild);
+  V.days.body.appendChild(hmeta);
+  V.days.body.appendChild(cal);
+  var calCap = $('.caption', cal); if (calCap) calCap.textContent = 'Tap a day for its plan and bookings. Green dot confirmed, white still open.';
+  V.days.body.appendChild(strip);
+
+  /* ---------- Bookings ---------- */
+  var bkBody = SEC['Bookings'].body;
+  var tiles = $('.cards', bkBody);
+  if (tiles) {
+    var vals = $$(':scope > div', tiles).map(function (d) { return [($('.k', d) || {}).textContent, ($('.v', d) || {}).textContent]; });
+    var line = vals.filter(function (v) { return v[1] && v[1].trim() !== '0'; })
+      .map(function (v) { return '<b>' + v[1] + '</b> ' + v[0].toLowerCase(); }).join(' \u00b7 ');
+    var sum = el('p', 'bksum', line); tiles.parentNode.insertBefore(sum, tiles); tiles.remove();
+  }
+  var seg = el('div', 'seg', '<button class="on" data-f="all">All</button><button data-f="open">Still open</button>');
+  bkBody.insertBefore(seg, $('h3', bkBody));
+  $$('h3', bkBody).forEach(function (h) {
+    var list = h.nextElementSibling; var g = el('div', 'bkgroup');
+    h.parentNode.insertBefore(g, h); g.appendChild(h); if (list) g.appendChild(list);
+    if (list && !$('.bk.todo, .bk.urgent', list)) g.classList.add('allDone');
+  });
+  V.bookings.body.appendChild(bkBody);
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $$('button', seg).forEach(function (x) { x.classList.toggle('on', x === b); });
+    bkBody.classList.toggle('onlyopen', b.dataset.f === 'open');
+  });
+  var openCount = $$('.bk.todo, .bk.urgent', bkBody).length;
+  if (openCount) { var bd = el('span', 'badge', String(openCount)); V.bookings.btn.appendChild(bd); }
+
+  /* ---------- Guide ---------- */
+  var GUIDE = [
+    ['The whole trip', 'Overview map and the altitude profile.', overview],
+    ['Route detail', null], ['Travel', null], ['What to do', null], ['Going out', null],
+    ['Lodging', null], ['Weather and packing', null], ['Connectivity', null], ['Decisions and booking order', null]
+  ];
+  var glist = el('ul', 'glist');
+  var guideScreens = {};
+  GUIDE.forEach(function (g) {
+    var title = g[0], node = g[2] || (SEC[title] && SEC[title].body), desc = g[1] || (SEC[title] && SEC[title].desc) || '';
+    if (!node) return;
+    var li = el('li', null, '<div><div class="gt">' + title + '</div><div class="gd">' + desc + '</div></div><span class="fchev"></span>');
+    li.dataset.key = title; glist.appendChild(li);
+    guideScreens[title] = node;
+  });
+  V.guide.body.appendChild(glist);
+  if (footer) { var f = el('p', 'caption', footer.innerHTML); f.style.marginTop = '18px'; V.guide.body.appendChild(f); }
+
+  /* ---------- maps ---------- */
+  function refreshMaps(root) {
+    if (typeof MAPS === 'undefined') return;
+    setTimeout(function () {
+      MAPS.forEach(function (x) {
+        var m = x[0];
+        if (root.contains(m.getContainer())) { m.invalidateSize(); m.fitBounds(x[1], { padding: x[2] }); }
+      });
+    }, 60);
+  }
+
+  /* ---------- pushed screens ---------- */
+  var current = null;
+  function topScreen(tab) { var s = $$('.screen', V[tab].stack); return s[s.length - 1] || null; }
+  function push(tab, title, content, opts) {
+    opts = opts || {};
+    var s = el('section', 'screen');
+    var nav = el('header', 'nav'); var back = el('button', 'back', opts.backLabel || 'Back'); nav.appendChild(back);
+    nav.appendChild(el('div', 'ttl', title)); s.appendChild(nav);
+    var sc = el('div', 'scroller'); var vb = el('div', 'vbody'); sc.appendChild(vb); s.appendChild(sc);
+    s.appendChild(el('div', 'edge'));
+    if (content) vb.appendChild(content);
+    s._home = opts.home || null; s._node = content;
+    V[tab].stack.appendChild(s);
+    back.addEventListener('click', function () { pop(tab); });
+    s.getBoundingClientRect();
+    requestAnimationFrame(function () { s.classList.add('in'); });
+    refreshMaps(s);
+    return s;
+  }
+  function pop(tab) {
+    var s = topScreen(tab); if (!s) return;
+    s.classList.remove('in', 'drag'); s.style.transform = '';
+    setTimeout(function () {
+      if (s._home && s._node) s._home.appendChild(s._node);
+      s.remove();
+    }, 300);
+  }
+  function popAll(tab) { $$('.screen', V[tab].stack).forEach(function () { pop(tab); }); }
+
+  /* left-edge swipe back */
+  var drag = null;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0]; if (!t || t.clientX > 24) return;
+    var s = topScreen(current); if (!s) return;
+    drag = { s: s, x0: t.clientX, y0: t.clientY, dx: 0, t0: Date.now(), on: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!drag) return;
+    var t = e.touches[0], dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
+    if (!drag.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+      if (dx > 8) { drag.on = true; drag.s.classList.add('drag'); }
+    }
+    if (drag.on) { drag.dx = Math.max(0, dx); drag.s.style.transform = 'translateX(' + drag.dx + 'px)'; e.preventDefault(); }
+  }, { passive: false });
+  document.addEventListener('touchend', function () {
+    if (!drag) return;
+    var d = drag; drag = null; if (!d.on) return;
+    var fast = d.dx / Math.max(1, Date.now() - d.t0) > 0.5;
+    d.s.classList.remove('drag');
+    if (d.dx > window.innerWidth * 0.33 || (fast && d.dx > 40)) { d.s.style.transform = 'translateX(102%)'; setTimeout(function () { pop(current); }, 10); }
+    else d.s.style.transform = '';
+  });
+
+  /* ---------- tabs ---------- */
+  function show(tab) {
+    if (tab === current) {
+      if (topScreen(tab)) popAll(tab); else V[tab].scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    current = tab;
+    TABS.forEach(function (t) { V[t[0]].view.classList.toggle('on', t[0] === tab); V[t[0]].btn.classList.toggle('on', t[0] === tab); });
+    refreshMaps(V[tab].view);
+  }
+  bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.tab); });
+
+  /* ---------- day screens ---------- */
+  function dayIndexOfCell(c) { return cells.indexOf(c); }
+  function dayContent(i) {
+    var wrap = el('div');
+    var r = foldRow(rows[i].cloneNode(true)); r.classList.add('open');
+    var st = el('div', 'strip today-row'); st.appendChild(r); wrap.appendChild(st);
+    var gid = (cells[i].getAttribute('href') || '').slice(1), h = gid && document.getElementById(gid);
+    if (h) {
+      wrap.appendChild(el('div', 'sect', 'Bookings, ' + h.firstChild.textContent.trim()));
+      var list = h.nextElementSibling.cloneNode(true); list.classList.add('bklist');
+      $$('.bk', list).forEach(function (c) { c.classList.remove('open'); });
+      wrap.appendChild(list);
+    }
+    var nav = el('div', 'btnrow');
+    if (i > 0) { var p = el('button', null, '‹ ' + cells[i - 1].title.split(' —')[0]); p.onclick = function () { swapDay(i - 1); }; nav.appendChild(p); }
+    if (i < cells.length - 1) { var n = el('button', null, cells[i + 1].title.split(' —')[0] + ' ›'); n.onclick = function () { swapDay(i + 1); }; nav.appendChild(n); }
+    wrap.appendChild(nav);
+    return wrap;
+  }
+  function dayTitle(i) { return cells[i].title.split(' —')[0]; }
+  function openDay(i) { push(current, dayTitle(i), dayContent(i), { backLabel: current === 'today' ? 'Today' : 'Days' }); }
+  function swapDay(i) {
+    var s = topScreen(current); if (!s) return openDay(i);
+    var vb = $('.vbody', s); vb.innerHTML = ''; vb.appendChild(dayContent(i));
+    $('.ttl', s).textContent = dayTitle(i); $('.scroller', s).scrollTop = 0;
+  }
+
+  /* ---------- Today ---------- */
+  function buildToday() {
+    var b = V.today.body; b.innerHTML = '';
+    var now = new Date(), q = /[?&]date=(\d{4})-(\d\d)-(\d\d)/.exec(location.search);
+    if (q) now = new Date(+q[1], +q[2] - 1, +q[3]);
+    var start = new Date(2026, 11, 18), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var i = Math.round((d0 - start) / 864e5), n = cells.length;
+    var dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    var eb = $('.eyebrow', V.today.head) || V.today.head.insertBefore(el('div', 'eyebrow'), V.today.head.firstChild);
+    eb.textContent = dateStr;
+    var card;
+    if (i < 0) {
+      var k = -i;
+      card = el('div', 'hero2', '<div class="big">' + (k === 1 ? 'Tomorrow' : k + ' days to go') + '</div><div class="sub">' + cells[0].title.replace(' —', ':') + '</div>');
+      b.appendChild(card);
+      var todo = $$('.bk.todo, .bk.urgent', bkBody);
+      if (todo.length) {
+        b.appendChild(el('div', 'sect', 'Still open · ' + todo.length));
+        var l = el('div', 'bklist'); todo.forEach(function (c) { var x = c.cloneNode(true); x.classList.remove('open'); l.appendChild(x); }); b.appendChild(l);
+      }
+      b.appendChild(el('div', 'sect', 'Day 1'));
+      var st0 = el('div', 'strip today-row'); st0.appendChild(foldRow(rows[0].cloneNode(true))); b.appendChild(st0);
+    } else if (i < n) {
+      var c = cells[i], reg = regionOf(c);
+      card = el('div', 'hero2 ' + reg, '<div class="big">Day ' + (i + 1) + ' of ' + n + '</div><div class="sub">' + REGION[reg] + ' · ' + c.title.split(' — ')[1] + '</div>');
+      b.appendChild(card);
+      b.appendChild(dayContent(i));
+      var btns = $('.btnrow', b); if (btns) btns.remove();
+      if (i + 1 < n) {
+        b.appendChild(el('div', 'sect', 'Tomorrow'));
+        var st1 = el('div', 'strip today-row'); var t1 = foldRow(rows[i + 1].cloneNode(true)); t1.classList.remove('open'); st1.appendChild(t1); b.appendChild(st1);
+      }
+    } else {
+      b.appendChild(el('div', 'hero2', '<div class="big">Trip complete</div><div class="sub">18 December 2026 to 2 January 2027</div>'));
+    }
+    var go = el('div', 'btnrow', '<button data-go="days">All days</button><button data-go="bookings">Bookings</button>');
+    go.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x) show(x.dataset.go); });
+    b.appendChild(go);
+    if (i >= 0 && i < n) {
+      rows.forEach(function (r, j) { r.classList.toggle('today', j === i); });
+    }
+  }
+  buildToday();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) buildToday(); });
+
+  /* ---------- taps ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.leaflet-container')) return;
+    var a = e.target.closest('a');
+    if (a && a.classList.contains('cell') && a.closest('#calendar')) {
+      e.preventDefault(); e.stopPropagation(); openDay(dayIndexOfCell(a)); return;
+    }
+    if (a) {
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) === '#') {
+        e.preventDefault(); e.stopPropagation();
+        var id = href.slice(1);
+        if (id === 'calendar') { show('days'); popAll('days'); V.days.scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        var t = document.getElementById(id);
+        if (t && bkBody.contains(t)) { show('bookings'); popAll('bookings'); setTimeout(function () { V.bookings.scroller.scrollTo({ top: t.offsetTop - 8, behavior: 'smooth' }); }, 30); }
+        return;
+      }
+      return;
+    }
+    var li = e.target.closest('.glist li');
+    if (li) { var key = li.dataset.key, node = guideScreens[key]; push('guide', key, node, { home: node.parentNode, backLabel: 'Guide' }); return; }
+    var r = e.target.closest('.row.fold, .bk.fold');
+    if (r && !e.target.closest('button')) r.classList.toggle('open');
+  }, true);
+
+  show('today');
+  /* keep the page from being dragged around as a whole on iOS */
+  document.body.addEventListener('touchmove', function () {}, { passive: true });
+})();
+
 </script>
 <div id="offline-note" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1F2421;color:#EDEFEA;font:13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 14px;border-radius:999px;z-index:9999;opacity:.92;white-space:nowrap">Offline: showing the saved copy</div>
 <script>

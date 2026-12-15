@@ -214,65 +214,102 @@ footer{padding:28px 0 56px;font-size:.78rem;color:var(--soft)}
 }
 
 
-/* App shell: tabs, pushed screens, one-line rows. Only applies once the script adds html.app */
-html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none}
-html.app body{padding:0;-webkit-tap-highlight-color:transparent}
+/* App shell, modelled on the knee tracker: header bar + gear, emoji tab bar, cards, pills,
+   tap-to-expand text, back link, settings with dark mode. Applies once the script adds html.app */
+html.app{--hh:calc(62px + env(safe-area-inset-top));--accent:#B4562F;--accent-soft:rgba(180,86,47,.10);--card:#FFFFFF;--bg2:#EDEFEA}
+html.app[data-theme=dark]{--salt:#12171A;--bg2:#12171A;--card:#1C2327;--basalt:#E4E8E2;--soft:#9AA69E;--line:#34403B;--rule:#2A3430;
+  --accent:#E08A5E;--accent-soft:rgba(224,138,94,.14);color-scheme:dark}
+html.app,html.app body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg2)}
+html.app body{padding:0;color:var(--basalt);-webkit-tap-highlight-color:transparent}
 html.app body>header.hero,html.app body>section,html.app body>main,html.app body>footer{display:none}
-#shell{position:fixed;inset:0;background:var(--salt)}
-.views{position:absolute;inset:0}
+#shell{position:fixed;inset:0;background:var(--bg2)}
+
+/* header bar */
+header.app{position:absolute;top:0;left:0;right:0;z-index:40;background:#1F2421;color:#fff;
+  padding:calc(12px + env(safe-area-inset-top)) 60px 11px 18px;height:var(--hh)}
+header.app h1{font:800 1.12rem/1.15 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:-.02em;margin:0;color:#fff}
+header.app .sub{font-size:.8rem;color:#AEB8B0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-gear{position:absolute;right:8px;top:calc(6px + env(safe-area-inset-top));background:none;border:0;color:#D5DBD4;
+  font-size:1.3rem;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+
+/* panes */
+.views{position:absolute;left:0;right:0;top:var(--hh);bottom:0}
 .view{position:absolute;inset:0;visibility:hidden;overflow:hidden}
 .view.on{visibility:visible}
 .scroller{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-.vh{padding:calc(14px + env(safe-area-inset-top)) 18px 4px}
-.vh .eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
-.vh h1{font-family:var(--serif);font-weight:400;font-size:2.05rem;line-height:1.1;margin:2px 0 0}
-.vbody{padding:6px 18px 0}
-.vbody>h3:first-child{margin-top:8px}
+  padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+.stack{position:absolute;inset:0;pointer-events:none;z-index:20}
+.screen{position:absolute;inset:0;background:var(--bg2);transform:translateX(102%);
+  transition:transform .26s cubic-bezier(.2,.8,.2,1);pointer-events:auto}
+.screen.in{transform:none}
+.screen.swiping{transition:none;will-change:transform;box-shadow:-10px 0 28px rgba(15,23,42,.14)}
+.pane-back{margin:-6px 0 8px}
+.pane-back button{background:none;border:0;color:var(--accent);font:600 .9rem -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 2px;cursor:pointer}
+
+/* cards */
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 1px 2px rgba(15,23,42,.05),0 4px 12px rgba(15,23,42,.04);padding:16px;margin-bottom:12px}
+.kcard>h2,.kcard .kh{font:800 .97rem/1.2 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:-.01em;margin:0 0 8px;
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kcard .kh .meta{font-weight:500;font-size:.78rem;color:var(--soft)}
+.kcard>h3:first-child{margin-top:0}
+.kcard .sbody{padding:0}
 
 /* tab bar */
-.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;
-  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
-  background:rgba(237,239,234,.86);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
-  border-top:1px solid var(--line)}
-.tabbar button{position:relative;flex:1;border:0;background:none;font:600 .66rem/1.1 -apple-system,BlinkMacSystemFont,sans-serif;
-  color:#8B958C;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;cursor:pointer}
-.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabbar button.on{color:var(--copper)}
-.tabbar .badge{position:absolute;top:0;left:calc(50% + 5px);min-width:16px;height:16px;border-radius:8px;
-  background:var(--copper);color:#fff;font-size:.6rem;line-height:16px;text-align:center;padding:0 4px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;
+  padding-bottom:max(env(safe-area-inset-bottom),10px);background:var(--card);border-top:1px solid var(--line)}
+.tabbar.kb{display:none}
+.tabbar button{position:relative;flex:1 1 0;min-width:0;min-height:2.9rem;padding:9px 1px 8px;border:0;background:none;
+  font:650 .66rem/1.15 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;color:var(--soft);display:flex;flex-direction:column;
+  align-items:center;gap:3px;cursor:pointer;touch-action:manipulation;transition:background-color .16s,color .16s}
+.tabbar button .ico{font-size:1.15rem;line-height:1}
+.tabbar button.on{color:var(--accent);font-weight:800;background:var(--accent-soft)}
+.tabbar button.on::before{content:"";position:absolute;top:0;left:6px;right:6px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabbar button.on .ico{transform:scale(1.08)}
+.tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;
+  background:var(--accent);color:#fff;font-size:.6rem;line-height:16px;text-align:center;padding:0 4px}
+html.app button:active,.row.fold:active,.bk.fold:active,.glist li:active,.res li:active{filter:brightness(.93)}
 
-/* pushed screens */
-.stack{position:absolute;inset:0;pointer-events:none;z-index:20}
-.screen{position:absolute;inset:0;background:var(--salt);transform:translateX(102%);
-  transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:auto;box-shadow:-8px 0 24px rgba(31,36,33,.10)}
-.screen.in{transform:none}
-.screen.drag{transition:none}
-.nav{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:6px;
-  padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
-  background:rgba(237,239,234,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--rule)}
-.nav .back{border:0;background:none;color:var(--copper);font:500 1rem -apple-system,BlinkMacSystemFont,sans-serif;
-  padding:6px 6px;display:flex;align-items:center;gap:2px;cursor:pointer}
-.nav .back::before{content:"";width:10px;height:10px;border-left:2.2px solid currentColor;border-bottom:2.2px solid currentColor;transform:rotate(45deg);margin-right:4px}
-.nav .ttl{flex:1;text-align:center;font-weight:600;font-size:.95rem;margin-right:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.screen .scroller{top:0;padding-top:calc(54px + env(safe-area-inset-top))}
-.screen .vbody{padding-top:10px}
-.edge{position:absolute;left:0;top:0;bottom:0;width:22px;z-index:6}
+/* pills */
+.pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin:0 -2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{white-space:nowrap;padding:7px 13px;border:1px solid var(--line);background:var(--card);border-radius:999px;
+  font:600 .8rem -apple-system,BlinkMacSystemFont,sans-serif;color:var(--soft);cursor:pointer}
+.pills button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* search */
+.search{position:relative}
+.search input{width:100%;padding:10px 34px 10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;
+  background:var(--card);color:var(--basalt);font-family:inherit;-webkit-appearance:none}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.search .clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--soft);
+  font-size:1.2rem;padding:6px 8px;display:none;cursor:pointer}
+.search.has .clr{display:block}
+.res{list-style:none;margin:0;padding:0}
+.res li{padding:10px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+.res li:last-child{border-bottom:0}
+.res .rt{font-weight:600;font-size:.92rem}
+.res .rs{font-size:.8rem;color:var(--soft);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res mark{background:rgba(224,160,60,.35);color:inherit;border-radius:3px}
+.flash{background-color:rgba(224,160,60,.35)!important;transition:background-color 1.2s}
+.res-none{font-size:.88rem;color:var(--soft);padding:6px 0}
 
 /* one-line rows that open on tap */
-.row.fold{cursor:pointer;grid-template-columns:54px 6px 1fr 14px}
+html.app .strip{margin-top:0;border-top:0}
+.row.fold{cursor:pointer;grid-template-columns:50px 6px 1fr 14px;padding:11px 0}
+.row.fold:last-child{border-bottom:0}
 .row.fold .more{display:none}
 .row.fold.open .more{display:inline}
-.row.fold .fchev,.bk.fold .fchev,.glist .fchev{width:8px;height:8px;border-right:1.8px solid #A8B0A4;border-bottom:1.8px solid #A8B0A4;
+.fchev{width:8px;height:8px;border-right:1.8px solid var(--soft);border-bottom:1.8px solid var(--soft);opacity:.7;
   transform:rotate(45deg);margin-top:6px;transition:transform .2s}
 .row.fold.open .fchev,.bk.fold.open .fchev{transform:rotate(-135deg);margin-top:10px}
-.row.today{background:linear-gradient(90deg,rgba(140,90,60,.08),transparent)}
-html.app .strip{margin-top:14px}
+.row.today .dt{color:var(--accent)}
 
-/* bookings as a list */
-html.app .bklist{display:block;margin:6px 0 0;border-top:1px solid var(--rule)}
+/* bookings */
+html.app .bklist{display:block;margin:0;border-top:0}
 .bk.fold{cursor:pointer;background:none;border:0;border-bottom:1px solid var(--rule);border-left:3px solid var(--line);
-  padding:11px 4px 11px 12px;display:grid;grid-template-columns:1fr auto 14px;column-gap:10px;align-items:center}
+  padding:10px 2px 10px 11px;display:grid;grid-template-columns:1fr auto 14px;column-gap:10px;align-items:center}
+.bk.fold:last-child{border-bottom:0}
 .bk.fold.done{border-left-color:var(--verdigris)}
 .bk.fold.todo{border-left-color:#C9B48F}
 .bk.fold .bk-top{display:contents}
@@ -283,35 +320,71 @@ html.app .bklist{display:block;margin:6px 0 0;border-top:1px solid var(--rule)}
 .bk.fold .bk-by,.bk.fold .bk-ref,.bk.fold .bk-detail,.bk.fold .bk-link{grid-column:1/-1;display:none}
 .bk.fold.open .bk-by,.bk.fold.open .bk-ref,.bk.fold.open .bk-detail{display:block}
 .bk.fold.open .bk-link{display:inline-block;justify-self:start}
-html.app h3 .backcal,html.app .backcal.solo{display:none}
-.bksum{font-size:.9rem;color:var(--soft);margin:2px 0 0}.bksum b{color:var(--basalt)}
-.seg{display:flex;background:#E1E5DD;border-radius:9px;padding:2px;margin:12px 0 2px}
-.seg button{flex:1;border:0;background:none;border-radius:7px;padding:6px 0;font:600 .8rem -apple-system,BlinkMacSystemFont,sans-serif;color:var(--soft);cursor:pointer}
-.seg button.on{background:#fff;color:var(--basalt);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.onlyopen .bk.done{display:none}
-.onlyopen .bkgroup.allDone{display:none}
+html.app .backcal{display:none}
+.bkgroup.empty{display:none}
+.bk.hide{display:none}
+.bksum{font-size:.88rem;color:var(--soft);margin:0 0 10px}.bksum b{color:var(--basalt)}
 
 /* guide list */
-.glist{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--rule)}
-.glist li{display:grid;grid-template-columns:1fr 14px;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
-.glist .gt{font-family:var(--serif);font-size:1.22rem;line-height:1.15}
+.glist{list-style:none;margin:0;padding:0}
+.glist li{display:grid;grid-template-columns:1fr 14px;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+.glist li:last-child{border-bottom:0}
+.glist .gt{font-weight:650;font-size:.96rem}
 .glist .gd{font-size:.8rem;color:var(--soft);margin-top:2px}
 .glist .fchev{transform:rotate(-45deg);margin:0}
 
+/* guide screens: long notes clamp to two lines, tap to open */
+.screen .plain li .wy{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.screen .plain li.open .wy{display:block;overflow:visible}
+.screen .plain li{cursor:pointer}
+.screen .kcard h3{font-size:1.12rem;margin:22px 0 6px}
+.screen .kcard h3:first-child{margin-top:0}
+
 /* today */
-.hero2{margin:6px 0 10px;padding:16px 16px 14px;border-radius:14px;color:#fff;background:var(--pacific)}
-.hero2 .big{font-family:var(--serif);font-size:1.8rem;line-height:1.1}
-.hero2 .sub{font-size:.85rem;opacity:.88;margin-top:4px}
+.hero2{margin:0 0 12px;padding:16px;border-radius:16px;color:#fff;background:var(--pacific)}
+.hero2 .big{font:800 1.5rem/1.1 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;letter-spacing:-.02em}
+.hero2 .sub{font-size:.85rem;opacity:.9;margin-top:4px}
 .hero2.c-des{background:var(--c-des)}.hero2.c-bol{background:var(--c-bol)}.hero2.c-scl{background:var(--c-scl)}
 .hero2.c-pde{background:var(--c-pde)}.hero2.c-move{background:var(--c-move)}
-.sect{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);margin:22px 0 4px}
-.today-row .strip{margin-top:0}
-.btnrow{display:flex;gap:8px;margin:14px 0 4px}
-.btnrow button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;
+.btnrow{display:flex;gap:8px;margin:2px 0 12px}
+.btnrow button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 0;
   font:600 .85rem -apple-system,BlinkMacSystemFont,sans-serif;color:var(--basalt);cursor:pointer}
-html.app #offline-note{bottom:calc(74px + env(safe-area-inset-bottom))!important}
-html.app .calbar{padding:4px 0 14px;border-bottom:0}
-html.app .hmeta{font-size:.82rem}
+
+/* settings */
+.togglerow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--rule)}
+.togglerow:last-child{border-bottom:0}
+.togglerow .t-label{font-size:.92rem}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch .slider{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.15s;cursor:pointer}
+.switch .slider:before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.switch input:checked+.slider{background:var(--accent)}
+.switch input:checked+.slider:before{transform:translateX(20px)}
+.helptext{font-size:.84rem;color:var(--soft);line-height:1.45}
+.ghost{border:1px solid var(--line);background:var(--card);color:var(--basalt);border-radius:10px;padding:9px 14px;
+  font:600 .85rem -apple-system,BlinkMacSystemFont,sans-serif;margin-top:10px;cursor:pointer}
+
+/* page pieces inside the app */
+html.app .calbar{padding:0;border-bottom:0}
+html.app .hmeta{font-size:.8rem;margin:0 0 12px}
+html.app #offline-note{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html.app .mapbox{margin:10px 0 6px}
+html[data-theme=dark] .bk-status.done{background:#1F3A2E;color:#9BD8B6}
+html[data-theme=dark] .bk-status.todo{background:#2C3431;color:var(--soft)}
+html[data-theme=dark] .bk-status.urgent{background:#3D2A1C;color:#F0B48A}
+html[data-theme=dark] .mapbox{background:#232B2F;border-color:var(--line)}
+html[data-theme=dark] .cell.pad{color:#4A554F}
+html[data-theme=dark] .vbody a,html[data-theme=dark] .kcard a{color:#E3A47F}
+
+/* summary tiles inside guide screens: a compact list */
+html.app .cards{display:block;background:none;border:0;margin:4px 0 12px}
+html.app .cards>div{padding:9px 0;background:none;border-bottom:1px solid var(--rule)}
+html.app .cards>div:last-child{border-bottom:0}
+html.app .cards div div{padding:0;background:none}
+html.app .cards .k{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:0}
+html.app .cards .v{font:700 1rem/1.25 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;margin:1px 0 0}
+html.app .cards .n{font-size:.8rem;margin-top:1px}
+html.app .scroll table{font-size:.82rem}
 
 </style>
 </head>
@@ -1013,302 +1086,433 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
 }));
 </script>
 <script>
-/* App shell for the itinerary: tabs, pushed screens with edge-swipe back, one-line rows. */
+/* App shell for the itinerary, modelled on the knee tracker.
+   Header bar with live subtitle and a gear; Today / Days / Bookings / Guide tabs;
+   sub-screens push a history entry (Safari's back swipe and the Back link both work),
+   and as a Home Screen app a swipe from the left edge goes back. Each tab keeps its place. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var LS = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
 
   var hero = $('body > header.hero'), cal = $('#calendar'), overview = $('body > section.overview'), footer = $('body > footer');
   if (!hero || !cal) return;
   document.documentElement.classList.add('app');
 
-  /* ---------- sections from the page ---------- */
+  /* theme: saved choice, else the phone's setting */
+  function applyTheme() {
+    var t = LS.get('aa.theme');
+    if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    var m = $('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'dark' ? '#12171A' : '#1F2421');
+  }
+  applyTheme();
+
+  /* ---------- pieces of the page ---------- */
   var SEC = {};
   $$('main details.sec').forEach(function (d) {
-    var t = $('.stitle', d).textContent.trim();
-    SEC[t] = { body: $('.sbody', d), desc: ($('.sdesc', d) || {}).textContent || '' };
+    SEC[$('.stitle', d).textContent.trim()] = { body: $('.sbody', d), desc: ($('.sdesc', d) || {}).textContent || '' };
   });
   var cells = $$('#calendar a.cell.on');
   var strip = $('.strip', SEC['Day by day'].body);
   var rows = $$('.row', strip);
+  var bkBody = SEC['Bookings'].body;
   var REGION = { 'c-move': 'In transit', 'c-des': 'Atacama Desert', 'c-bol': 'Bolivia tour', 'c-scl': 'Santiago', 'c-pde': 'Uruguay' };
   function regionOf(cell) { for (var k in REGION) if (cell.classList.contains(k)) return k; return 'c-move'; }
+  function dayTitle(i) { return cells[i].title.split(' —')[0]; }
+  function dayName(i) { return (cells[i].title.split(' — ')[1] || '').trim(); }
 
-  /* ---------- one-line rows ---------- */
+  /* one-line rows */
   function foldRow(r) {
     if (r.classList.contains('fold')) return r;
     var tx = $('.tx', r), first = tx && tx.querySelector('b');
     if (!first) return r;
     var more = el('span', 'more');
     while (first.nextSibling) more.appendChild(first.nextSibling);
-    tx.appendChild(more);
-    r.appendChild(el('span', 'fchev'));
-    r.classList.add('fold');
+    tx.appendChild(more); r.appendChild(el('span', 'fchev')); r.classList.add('fold');
     return r;
   }
   function foldCard(c) {
     if (c.classList.contains('fold')) return c;
-    c.appendChild(el('span', 'fchev'));
-    c.classList.add('fold');
+    c.appendChild(el('span', 'fchev')); c.classList.add('fold');
+    c.dataset.kind = (($('.bk-kind', c) || {}).textContent || '').trim();
     return c;
   }
   rows.forEach(foldRow);
-  $$('.bk', SEC['Bookings'].body).forEach(foldCard);
+  $$('.bk', bkBody).forEach(foldCard);
 
   /* ---------- shell ---------- */
-  var ICONS = {
-    today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
-    days: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg>',
-    bookings: '<svg viewBox="0 0 24 24"><path d="M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5z"/><path d="M14.5 6v12" stroke-dasharray="1.6 2"/></svg>',
-    guide: '<svg viewBox="0 0 24 24"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>'
-  };
-  var TABS = [['today', 'Today'], ['days', 'Days'], ['bookings', 'Bookings'], ['guide', 'Guide']];
+  var TABS = [['today', 'Today', '☀️'], ['days', 'Days', '📅'], ['bookings', 'Bookings', '🎫'], ['guide', 'Guide', '🗺️']];
   var shell = el('div'); shell.id = 'shell';
-  var views = el('div', 'views'); shell.appendChild(views);
-  var bar = el('nav', 'tabbar'); shell.appendChild(bar);
+  var head = el('header', 'app', '<h1>Atacama to Atlantico</h1><div class="sub" id="hdrSub"></div>' +
+    '<button type="button" class="hdr-gear" aria-label="Settings">⚙︎</button>');
+  var views = el('div', 'views'), bar = el('nav', 'tabbar');
+  shell.appendChild(head); shell.appendChild(views); shell.appendChild(bar);
   var V = {};
   TABS.forEach(function (t) {
     var v = el('section', 'view'); v.dataset.tab = t[0];
-    var sc = el('div', 'scroller'); var vh = el('header', 'vh'); vh.appendChild(el('h1', null, t[1]));
-    var vb = el('div', 'vbody'); sc.appendChild(vh); sc.appendChild(vb); v.appendChild(sc);
-    var st = el('div', 'stack'); v.appendChild(st);
-    views.appendChild(v);
-    var b = el('button', null, ICONS[t[0]] + '<span>' + t[1] + '</span>'); b.dataset.tab = t[0];
+    var sc = el('div', 'scroller'), vb = el('div', 'vbody'); sc.appendChild(vb); v.appendChild(sc);
+    var st = el('div', 'stack'); v.appendChild(st); views.appendChild(v);
+    var b = el('button', null, '<span class="ico">' + t[2] + '</span><span>' + t[1] + '</span>'); b.type = 'button'; b.dataset.tab = t[0];
     bar.appendChild(b);
-    V[t[0]] = { view: v, scroller: sc, head: vh, body: vb, stack: st, btn: b };
+    V[t[0]] = { view: v, scroller: sc, body: vb, stack: st, btn: b };
   });
   document.body.insertBefore(shell, document.body.firstChild);
+  function card(title, meta) {
+    var c = el('div', 'kcard');
+    if (title) c.appendChild(el('div', 'kh', esc(title) + (meta ? '<span class="meta">' + meta + '</span>' : '')));
+    return c;
+  }
 
   /* ---------- Days ---------- */
-  var hmeta = $('.hmeta', hero);
-  V.days.head.insertBefore(el('div', 'eyebrow', 'Atacama to Atlantico'), V.days.head.firstChild);
-  V.days.body.appendChild(hmeta);
-  V.days.body.appendChild(cal);
+  var cTrip = card(); cTrip.appendChild($('.hmeta', hero)); cTrip.appendChild(cal);
   var calCap = $('.caption', cal); if (calCap) calCap.textContent = 'Tap a day for its plan and bookings. Green dot confirmed, white still open.';
-  V.days.body.appendChild(strip);
+  V.days.body.appendChild(cTrip);
+  var cDays = card('Every day', '16 days'); cDays.appendChild(strip); V.days.body.appendChild(cDays);
 
   /* ---------- Bookings ---------- */
-  var bkBody = SEC['Bookings'].body;
-  var tiles = $('.cards', bkBody);
+  var tiles = $('.cards', bkBody), sumLine = '';
   if (tiles) {
-    var vals = $$(':scope > div', tiles).map(function (d) { return [($('.k', d) || {}).textContent, ($('.v', d) || {}).textContent]; });
-    var line = vals.filter(function (v) { return v[1] && v[1].trim() !== '0'; })
-      .map(function (v) { return '<b>' + v[1] + '</b> ' + v[0].toLowerCase(); }).join(' \u00b7 ');
-    var sum = el('p', 'bksum', line); tiles.parentNode.insertBefore(sum, tiles); tiles.remove();
+    sumLine = $$(':scope > div', tiles).map(function (d) { return [($('.k', d) || {}).textContent || '', ($('.v', d) || {}).textContent || '']; })
+      .filter(function (v) { return v[1].trim() !== '0'; })
+      .map(function (v) { return '<b>' + esc(v[1]) + '</b> ' + esc(v[0].toLowerCase()); }).join(' · ');
+    tiles.remove();
   }
-  var seg = el('div', 'seg', '<button class="on" data-f="all">All</button><button data-f="open">Still open</button>');
-  bkBody.insertBefore(seg, $('h3', bkBody));
+  var cFilter = card(); cFilter.appendChild(el('p', 'bksum', sumLine));
+  var FILTERS = [['all', 'All'], ['open', 'Still open'], ['Flight', 'Flights'], ['Lodging', 'Stays'], ['Car', 'Cars'], ['Tour', 'Tours'], ['Form', 'Forms']];
+  var pills = el('div', 'pills', FILTERS.map(function (f, i) { return '<button type="button" data-f="' + f[0] + '"' + (i ? '' : ' class="on"') + '>' + f[1] + '</button>'; }).join(''));
+  cFilter.appendChild(pills); V.bookings.body.appendChild(cFilter);
+  var groups = [];
   $$('h3', bkBody).forEach(function (h) {
-    var list = h.nextElementSibling; var g = el('div', 'bkgroup');
-    h.parentNode.insertBefore(g, h); g.appendChild(h); if (list) g.appendChild(list);
-    if (list && !$('.bk.todo, .bk.urgent', list)) g.classList.add('allDone');
+    var list = h.nextElementSibling, c = card(h.firstChild.textContent.trim());
+    c.classList.add('bkgroup'); c.id = h.id; h.removeAttribute('id'); if (list) c.appendChild(list);
+    V.bookings.body.appendChild(c); groups.push(c);
   });
-  V.bookings.body.appendChild(bkBody);
-  seg.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    $$('button', seg).forEach(function (x) { x.classList.toggle('on', x === b); });
-    bkBody.classList.toggle('onlyopen', b.dataset.f === 'open');
-  });
-  var openCount = $$('.bk.todo, .bk.urgent', bkBody).length;
-  if (openCount) { var bd = el('span', 'badge', String(openCount)); V.bookings.btn.appendChild(bd); }
+  function applyFilter(f) {
+    $$('button', pills).forEach(function (x) { x.classList.toggle('on', x.dataset.f === f); });
+    groups.forEach(function (g) {
+      var any = false;
+      $$('.bk', g).forEach(function (c) {
+        var ok = f === 'all' || (f === 'open' ? !c.classList.contains('done') : c.dataset.kind === f);
+        c.classList.toggle('hide', !ok); any = any || ok;
+      });
+      g.classList.toggle('empty', !any);
+    });
+  }
+  pills.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) applyFilter(b.dataset.f); });
+  var openCount = $$('.bk:not(.done)', V.bookings.body).length;
+  if (openCount) V.bookings.btn.appendChild(el('span', 'badge', String(openCount)));
 
   /* ---------- Guide ---------- */
   var GUIDE = [
-    ['The whole trip', 'Overview map and the altitude profile.', overview],
-    ['Route detail', null], ['Travel', null], ['What to do', null], ['Going out', null],
-    ['Lodging', null], ['Weather and packing', null], ['Connectivity', null], ['Decisions and booking order', null]
+    ['The whole trip', 'Overview map and the altitude profile', overview],
+    ['Route detail'], ['Travel'], ['What to do'], ['Going out'], ['Lodging'], ['Weather and packing'], ['Connectivity'], ['Decisions and booking order']
   ];
-  var glist = el('ul', 'glist');
-  var guideScreens = {};
+  var guideNodes = {};
+  var cSearch = card();
+  cSearch.appendChild(el('div', 'search', '<input type="search" id="tripSearch" placeholder="Search the trip… (e.g. Kimal, parking, SIGEMIG)" autocomplete="off" enterkeyhint="search"><button type="button" class="clr" aria-label="Clear">×</button>'));
+  V.guide.body.appendChild(cSearch);
+  var cRes = card(); cRes.style.display = 'none'; V.guide.body.appendChild(cRes);
+  var cGuide = card(); var glist = el('ul', 'glist'); cGuide.appendChild(glist); V.guide.body.appendChild(cGuide);
   GUIDE.forEach(function (g) {
     var title = g[0], node = g[2] || (SEC[title] && SEC[title].body), desc = g[1] || (SEC[title] && SEC[title].desc) || '';
     if (!node) return;
-    var li = el('li', null, '<div><div class="gt">' + title + '</div><div class="gd">' + desc + '</div></div><span class="fchev"></span>');
-    li.dataset.key = title; glist.appendChild(li);
-    guideScreens[title] = node;
+    var li = el('li', null, '<div><div class="gt">' + esc(title) + '</div><div class="gd">' + esc(desc.replace(/\.$/, '')) + '</div></div><span class="fchev"></span>');
+    li.dataset.key = title; glist.appendChild(li); guideNodes[title] = node;
   });
-  V.guide.body.appendChild(glist);
-  if (footer) { var f = el('p', 'caption', footer.innerHTML); f.style.marginTop = '18px'; V.guide.body.appendChild(f); }
+  if (footer) { var fc = el('p', 'helptext', footer.innerHTML); fc.style.margin = '4px 6px 0'; V.guide.body.appendChild(fc); }
 
   /* ---------- maps ---------- */
   function refreshMaps(root) {
     if (typeof MAPS === 'undefined') return;
     setTimeout(function () {
-      MAPS.forEach(function (x) {
-        var m = x[0];
-        if (root.contains(m.getContainer())) { m.invalidateSize(); m.fitBounds(x[1], { padding: x[2] }); }
-      });
-    }, 60);
+      MAPS.forEach(function (x) { var m = x[0]; if (root.contains(m.getContainer())) { m.invalidateSize(); m.fitBounds(x[1], { padding: x[2] }); } });
+    }, 80);
   }
 
-  /* ---------- pushed screens ---------- */
+  /* ---------- sub-screens ---------- */
   var current = null;
-  function topScreen(tab) { var s = $$('.screen', V[tab].stack); return s[s.length - 1] || null; }
-  function push(tab, title, content, opts) {
+  function topScreen(tab) { var s = $$('.screen', V[tab].stack).filter(function (x) { return !x._closing; }); return s[s.length - 1] || null; }
+  function push(tab, content, opts) {
     opts = opts || {};
     var s = el('section', 'screen');
-    var nav = el('header', 'nav'); var back = el('button', 'back', opts.backLabel || 'Back'); nav.appendChild(back);
-    nav.appendChild(el('div', 'ttl', title)); s.appendChild(nav);
-    var sc = el('div', 'scroller'); var vb = el('div', 'vbody'); sc.appendChild(vb); s.appendChild(sc);
-    s.appendChild(el('div', 'edge'));
-    if (content) vb.appendChild(content);
-    s._home = opts.home || null; s._node = content;
+    var sc = el('div', 'scroller'), vb = el('div', 'vbody');
+    var pb = el('div', 'pane-back', '<button type="button">‹ Back</button>');
+    vb.appendChild(pb); vb.appendChild(content); sc.appendChild(vb); s.appendChild(sc);
+    s._home = opts.home || null; s._node = opts.node || null;
     V[tab].stack.appendChild(s);
-    back.addEventListener('click', function () { pop(tab); });
+    $('button', pb).addEventListener('click', goBack);
+    try { history.pushState({ aa: 1 }, ''); } catch (e) {}
     s.getBoundingClientRect();
     requestAnimationFrame(function () { s.classList.add('in'); });
     refreshMaps(s);
     return s;
   }
-  function pop(tab) {
-    var s = topScreen(tab); if (!s) return;
-    s.classList.remove('in', 'drag'); s.style.transform = '';
-    setTimeout(function () {
-      if (s._home && s._node) s._home.appendChild(s._node);
-      s.remove();
-    }, 300);
+  function removeScreen(s) { if (s._home && s._node) s._home.appendChild(s._node); s.remove(); }
+  function popUI(tab) {
+    var s = tab && topScreen(tab); if (!s) return false;
+    s._closing = true; s.classList.remove('in', 'swiping'); s.style.transform = '';
+    setTimeout(function () { removeScreen(s); }, 280);
+    return true;
   }
-  function popAll(tab) { $$('.screen', V[tab].stack).forEach(function () { pop(tab); }); }
+  function goBack() {
+    if (history.state && history.state.aa) { try { history.back(); return; } catch (e) {} }
+    popUI(current);
+  }
+  window.addEventListener('popstate', function () { popUI(current); });
 
-  /* left-edge swipe back */
-  var drag = null;
+  /* swipe from the left edge: Home Screen app only (Safari has its own back swipe) */
+  var STANDALONE = (function () { try { return !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } })();
+  function edgeOn() { return STANDALONE || window.__edgeSwipe === true; }
+  var sw = null;
   document.addEventListener('touchstart', function (e) {
-    var t = e.touches[0]; if (!t || t.clientX > 24) return;
-    var s = topScreen(current); if (!s) return;
-    drag = { s: s, x0: t.clientX, y0: t.clientY, dx: 0, t0: Date.now(), on: false };
+    if (!edgeOn() || e.touches.length !== 1) return;
+    var t = e.touches[0], s = current && topScreen(current);
+    if (!s || t.clientX > 28) return;
+    sw = { x0: t.clientX, y0: t.clientY, dx: 0, on: false, el: s };
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
-    if (!drag) return;
-    var t = e.touches[0], dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
-    if (!drag.on) {
-      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-      if (dx > 8) { drag.on = true; drag.s.classList.add('drag'); }
+    if (!sw) return;
+    var t = e.touches[0], dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+    if (!sw.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if (dx > 10) { sw.on = true; sw.el.classList.add('swiping'); }
     }
-    if (drag.on) { drag.dx = Math.max(0, dx); drag.s.style.transform = 'translateX(' + drag.dx + 'px)'; e.preventDefault(); }
-  }, { passive: false });
-  document.addEventListener('touchend', function () {
-    if (!drag) return;
-    var d = drag; drag = null; if (!d.on) return;
-    var fast = d.dx / Math.max(1, Date.now() - d.t0) > 0.5;
-    d.s.classList.remove('drag');
-    if (d.dx > window.innerWidth * 0.33 || (fast && d.dx > 40)) { d.s.style.transform = 'translateX(102%)'; setTimeout(function () { pop(current); }, 10); }
-    else d.s.style.transform = '';
-  });
+    if (sw.on) { sw.dx = Math.max(0, dx); sw.el.style.transform = 'translateX(' + sw.dx + 'px)'; }
+  }, { passive: true });
+  function swipeEnd() {
+    var s = sw; sw = null; if (!s || !s.on) return;
+    var w = window.innerWidth || 390, go = s.dx > w * 0.33;
+    s.el.style.transition = 'transform .2s ease-out';
+    s.el.style.transform = go ? 'translateX(' + w + 'px)' : '';
+    setTimeout(function () { s.el.style.transition = ''; if (go) goBack(); else s.el.classList.remove('swiping'); }, 200);
+  }
+  document.addEventListener('touchend', swipeEnd);
+  document.addEventListener('touchcancel', swipeEnd);
 
   /* ---------- tabs ---------- */
   function show(tab) {
     if (tab === current) {
-      if (topScreen(tab)) popAll(tab); else V[tab].scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      var any = false, s;
+      while ((s = topScreen(tab))) { any = true; removeScreen(s); }
+      if (!any) V[tab].scroller.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     current = tab;
+    if (history.state && history.state.aa) { try { history.replaceState(null, ''); } catch (e) {} }
     TABS.forEach(function (t) { V[t[0]].view.classList.toggle('on', t[0] === tab); V[t[0]].btn.classList.toggle('on', t[0] === tab); });
     refreshMaps(V[tab].view);
   }
   bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.tab); });
 
-  /* ---------- day screens ---------- */
-  function dayIndexOfCell(c) { return cells.indexOf(c); }
-  function dayContent(i) {
-    var wrap = el('div');
-    var r = foldRow(rows[i].cloneNode(true)); r.classList.add('open');
-    var st = el('div', 'strip today-row'); st.appendChild(r); wrap.appendChild(st);
-    var gid = (cells[i].getAttribute('href') || '').slice(1), h = gid && document.getElementById(gid);
-    if (h) {
-      wrap.appendChild(el('div', 'sect', 'Bookings, ' + h.firstChild.textContent.trim()));
-      var list = h.nextElementSibling.cloneNode(true); list.classList.add('bklist');
-      $$('.bk', list).forEach(function (c) { c.classList.remove('open'); });
-      wrap.appendChild(list);
-    }
-    var nav = el('div', 'btnrow');
-    if (i > 0) { var p = el('button', null, '‹ ' + cells[i - 1].title.split(' —')[0]); p.onclick = function () { swapDay(i - 1); }; nav.appendChild(p); }
-    if (i < cells.length - 1) { var n = el('button', null, cells[i + 1].title.split(' —')[0] + ' ›'); n.onclick = function () { swapDay(i + 1); }; nav.appendChild(n); }
-    wrap.appendChild(nav);
-    return wrap;
+  /* ---------- a day ---------- */
+  function bookingsFor(i) {
+    var gid = (cells[i].getAttribute('href') || '').slice(1), g = gid && document.getElementById(gid);
+    if (!g) return null;
+    var c = card('Bookings', esc($('.kh', g).firstChild.textContent));
+    var list = $('.bklist', g).cloneNode(true);
+    $$('.bk', list).forEach(function (x) { x.classList.remove('open', 'hide'); });
+    c.appendChild(list); return c;
   }
-  function dayTitle(i) { return cells[i].title.split(' —')[0]; }
-  function openDay(i) { push(current, dayTitle(i), dayContent(i), { backLabel: current === 'today' ? 'Today' : 'Days' }); }
+  function planCard(i, open, title) {
+    var c = card(title || 'Plan', esc(dayTitle(i)));
+    var r = rows[i].cloneNode(true); r.classList.toggle('open', !!open); r.classList.remove('today');
+    var st = el('div', 'strip'); st.appendChild(r); c.appendChild(st); return c;
+  }
+  function dayContent(i) {
+    var w = el('div');
+    var reg = regionOf(cells[i]);
+    w.appendChild(el('div', 'hero2 ' + reg, '<div class="big">' + esc(dayName(i)) + '</div><div class="sub">' + esc(dayTitle(i)) + ' · Day ' + (i + 1) + ' of ' + cells.length + ' · ' + REGION[reg] + '</div>'));
+    w.appendChild(planCard(i, true, 'Plan'));
+    var b = bookingsFor(i); if (b) w.appendChild(b);
+    var nav = el('div', 'btnrow');
+    if (i > 0) { var p = el('button', null, '‹ ' + esc(dayTitle(i - 1))); p.type = 'button'; p.onclick = function () { swapDay(i - 1); }; nav.appendChild(p); }
+    if (i < cells.length - 1) { var n = el('button', null, esc(dayTitle(i + 1)) + ' ›'); n.type = 'button'; n.onclick = function () { swapDay(i + 1); }; nav.appendChild(n); }
+    w.appendChild(nav);
+    return w;
+  }
+  function openDay(i) { push(current, dayContent(i)); }
   function swapDay(i) {
     var s = topScreen(current); if (!s) return openDay(i);
-    var vb = $('.vbody', s); vb.innerHTML = ''; vb.appendChild(dayContent(i));
-    $('.ttl', s).textContent = dayTitle(i); $('.scroller', s).scrollTop = 0;
+    var vb = $('.vbody', s), pb = $('.pane-back', vb);
+    while (pb.nextSibling) pb.nextSibling.remove();
+    vb.appendChild(dayContent(i)); $('.scroller', s).scrollTop = 0;
   }
 
-  /* ---------- Today ---------- */
+  /* ---------- Today + header subtitle ---------- */
   function buildToday() {
     var b = V.today.body; b.innerHTML = '';
     var now = new Date(), q = /[?&]date=(\d{4})-(\d\d)-(\d\d)/.exec(location.search);
     if (q) now = new Date(+q[1], +q[2] - 1, +q[3]);
     var start = new Date(2026, 11, 18), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var i = Math.round((d0 - start) / 864e5), n = cells.length;
-    var dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    var eb = $('.eyebrow', V.today.head) || V.today.head.insertBefore(el('div', 'eyebrow'), V.today.head.firstChild);
-    eb.textContent = dateStr;
-    var card;
+    var dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    var sub;
     if (i < 0) {
-      var k = -i;
-      card = el('div', 'hero2', '<div class="big">' + (k === 1 ? 'Tomorrow' : k + ' days to go') + '</div><div class="sub">' + cells[0].title.replace(' —', ':') + '</div>');
-      b.appendChild(card);
-      var todo = $$('.bk.todo, .bk.urgent', bkBody);
+      var k = -i; sub = (k === 1 ? 'Tomorrow' : k + ' days to go') + ' · ' + dateStr;
+      b.appendChild(el('div', 'hero2', '<div class="big">' + (k === 1 ? 'Tomorrow' : k + ' days to go') + '</div><div class="sub">' + esc(cells[0].title.replace(' —', ':')) + '</div>'));
+      var todo = $$('.bk:not(.done)', V.bookings.body);
       if (todo.length) {
-        b.appendChild(el('div', 'sect', 'Still open · ' + todo.length));
-        var l = el('div', 'bklist'); todo.forEach(function (c) { var x = c.cloneNode(true); x.classList.remove('open'); l.appendChild(x); }); b.appendChild(l);
+        var ct = card('Still open', String(todo.length)), l = el('div', 'bklist');
+        todo.forEach(function (c) { var x = c.cloneNode(true); x.classList.remove('open', 'hide'); l.appendChild(x); });
+        ct.appendChild(l); b.appendChild(ct);
       }
-      b.appendChild(el('div', 'sect', 'Day 1'));
-      var st0 = el('div', 'strip today-row'); st0.appendChild(foldRow(rows[0].cloneNode(true))); b.appendChild(st0);
+      b.appendChild(planCard(0, false, 'Day 1'));
     } else if (i < n) {
-      var c = cells[i], reg = regionOf(c);
-      card = el('div', 'hero2 ' + reg, '<div class="big">Day ' + (i + 1) + ' of ' + n + '</div><div class="sub">' + REGION[reg] + ' · ' + c.title.split(' — ')[1] + '</div>');
-      b.appendChild(card);
-      b.appendChild(dayContent(i));
-      var btns = $('.btnrow', b); if (btns) btns.remove();
-      if (i + 1 < n) {
-        b.appendChild(el('div', 'sect', 'Tomorrow'));
-        var st1 = el('div', 'strip today-row'); var t1 = foldRow(rows[i + 1].cloneNode(true)); t1.classList.remove('open'); st1.appendChild(t1); b.appendChild(st1);
-      }
+      var reg = regionOf(cells[i]);
+      sub = 'Day ' + (i + 1) + ' of ' + n + ' · ' + REGION[reg] + ' · ' + dateStr;
+      b.appendChild(el('div', 'hero2 ' + reg, '<div class="big">' + esc(dayName(i)) + '</div><div class="sub">Day ' + (i + 1) + ' of ' + n + ' · ' + REGION[reg] + '</div>'));
+      b.appendChild(planCard(i, true, 'Today'));
+      var bk = bookingsFor(i); if (bk) b.appendChild(bk);
+      if (i + 1 < n) b.appendChild(planCard(i + 1, false, 'Tomorrow'));
     } else {
+      sub = 'Trip complete · ' + dateStr;
       b.appendChild(el('div', 'hero2', '<div class="big">Trip complete</div><div class="sub">18 December 2026 to 2 January 2027</div>'));
     }
-    var go = el('div', 'btnrow', '<button data-go="days">All days</button><button data-go="bookings">Bookings</button>');
+    $('#hdrSub').textContent = sub;
+    var go = el('div', 'btnrow', '<button type="button" data-go="days">📅 All days</button><button type="button" data-go="bookings">🎫 Bookings</button>');
     go.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x) show(x.dataset.go); });
     b.appendChild(go);
-    if (i >= 0 && i < n) {
-      rows.forEach(function (r, j) { r.classList.toggle('today', j === i); });
-    }
+    rows.forEach(function (r, j) { r.classList.toggle('today', j === i); });
   }
   buildToday();
   document.addEventListener('visibilitychange', function () { if (!document.hidden) buildToday(); });
+
+  /* ---------- Settings (gear) ---------- */
+  function settingsContent() {
+    var w = el('div');
+    var c1 = card('Display');
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    c1.appendChild(el('div', 'togglerow', '<span class="t-label">Dark mode</span><label class="switch"><input type="checkbox" class="sDark"' + (dark ? ' checked' : '') + '><span class="slider"></span></label>'));
+    w.appendChild(c1);
+    $('.sDark', c1).addEventListener('change', function (e) { LS.set('aa.theme', e.target.checked ? 'dark' : 'light'); applyTheme(); });
+    var c2 = card('Offline');
+    var info = el('p', 'helptext', 'Checking what is saved on this phone…'); c2.appendChild(info);
+    var clr = el('button', 'ghost', 'Clear saved map areas'); clr.type = 'button'; c2.appendChild(clr);
+    function count() {
+      if (!window.caches) { info.textContent = 'This browser cannot save the trip for offline use.'; clr.style.display = 'none'; return; }
+      Promise.all([caches.keys(), caches.open('tiles-v1').then(function (c) { return c.keys(); })]).then(function (r) {
+        var core = r[0].some(function (k) { return k.indexOf('core-') === 0; });
+        info.innerHTML = (core ? '✅ The itinerary is saved on this phone.' : '⚠️ The itinerary is not saved yet. Open it once with signal.') +
+          ' <b>' + r[1].length + '</b> map tiles saved. Open each map on Wi-Fi before the Bolivia days and El Tatio, where there is no signal.';
+      }).catch(function () { info.textContent = 'Could not read the offline store.'; });
+    }
+    clr.addEventListener('click', function () { if (window.caches) caches.delete('tiles-v1').then(count); });
+    count(); w.appendChild(c2);
+    var c3 = card('About');
+    c3.appendChild(el('p', 'helptext', 'Booking codes are left out on purpose: they are in your confirmation emails. ' +
+      'Each time you open the app with signal it loads the latest version.'));
+    w.appendChild(c3);
+    return w;
+  }
+  $('.hdr-gear', head).addEventListener('click', function () {
+    var t = topScreen(current); if (t && t._settings) return;
+    var s = push(current, settingsContent()); s._settings = true;
+  });
+
+  /* ---------- search ---------- */
+  var IDX = null;
+  var DEC = document.createElement('textarea');
+  function textOf(x) {
+    DEC.innerHTML = x.innerHTML.replace(/<\/(td|th|div|p|li|h\d|a|span|tr)>/gi, ' ').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '');
+    return DEC.value.replace(/\s+/g, ' ').trim();
+  }
+  function buildIndex() {
+    IDX = [];
+    rows.forEach(function (r, i) { IDX.push({ type: 'day', i: i, title: dayTitle(i) + ' · ' + dayName(i), text: r.textContent }); });
+    $$('.bk', V.bookings.body).forEach(function (c) {
+      IDX.push({ type: 'bk', el: c, title: ($('.bk-title', c) || {}).textContent || '', text: textOf(c).replace(/Code in your confirmation email/, '') });
+    });
+    Object.keys(guideNodes).forEach(function (k) {
+      $$('li, tr, p, h3', guideNodes[k]).forEach(function (x) {
+        if (x.closest('.mapbox') || (x.tagName !== 'LI' && x.closest('li'))) return;
+        var t = textOf(x); if (t.length < 3) return;
+        IDX.push({ type: 'guide', key: k, el: x, title: k, text: t });
+      });
+    });
+  }
+  function snippet(text, q) {
+    var t = text.replace(/\s+/g, ' ').trim(), i = t.toLowerCase().indexOf(q);
+    var s = Math.max(0, i - 40), part = (s ? '…' : '') + t.slice(s, i + q.length + 80);
+    return esc(part).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), function (m) { return '<mark>' + m + '</mark>'; });
+  }
+  var sbox = $('.search', cSearch), sin = $('input', sbox);
+  function runSearch() {
+    var q = sin.value.trim().toLowerCase();
+    sbox.classList.toggle('has', !!sin.value);
+    if (q.length < 2) { cRes.style.display = 'none'; cGuide.style.display = ''; return; }
+    if (!IDX) buildIndex();
+    var hits = IDX.filter(function (x) { return x.text.toLowerCase().indexOf(q) >= 0; });
+    cRes.innerHTML = ''; cRes.style.display = ''; cGuide.style.display = 'none';
+    cRes.appendChild(el('div', 'kh', 'Results<span class="meta">' + hits.length + '</span>'));
+    if (!hits.length) { cRes.appendChild(el('div', 'res-none', 'Nothing matches “' + esc(sin.value.trim()) + '”.')); return; }
+    var ul = el('ul', 'res');
+    hits.slice(0, 40).forEach(function (h) {
+      var label = (h.type === 'day' ? '📅 ' : h.type === 'bk' ? '🎫 ' : '🗺️ ') + h.title;
+      var li = el('li', null, '<div class="rt">' + esc(label) + '</div><div class="rs">' + snippet(h.text, q) + '</div>');
+      li._hit = h; ul.appendChild(li);
+    });
+    cRes.appendChild(ul);
+  }
+  sin.addEventListener('input', runSearch);
+  $('.clr', sbox).addEventListener('click', function () { sin.value = ''; runSearch(); sin.focus(); });
+  function flash(x) { x.classList.add('flash'); setTimeout(function () { x.classList.remove('flash'); }, 1400); }
+  function scrollInto(scroller, x) {
+    var r = x.getBoundingClientRect(), s = scroller.getBoundingClientRect();
+    scroller.scrollTo({ top: scroller.scrollTop + r.top - s.top - 70, behavior: 'smooth' });
+  }
+  function openGuide(key) {
+    var node = guideNodes[key], c = card();
+    var home = node.parentNode; c.appendChild(el('h2', null, esc(key))); c.appendChild(node);
+    return push('guide', c, { home: home, node: node });
+  }
+  function openHit(h) {
+    sin.blur();
+    if (h.type === 'day') { openDay(h.i); return; }
+    if (h.type === 'bk') {
+      show('bookings'); applyFilter('all'); h.el.classList.add('open');
+      setTimeout(function () { scrollInto(V.bookings.scroller, h.el); flash(h.el); }, 60); return;
+    }
+    var s = openGuide(h.key);
+    var li = h.el.closest('li'); if (li) li.classList.add('open');
+    setTimeout(function () { scrollInto($('.scroller', s), h.el); flash(h.el); }, 320);
+  }
+
+  /* keyboard up: hide the tab bar (it would ride up over the field) */
+  function isField(x) { return x && x.matches && x.matches('input[type=search],input[type=text],textarea'); }
+  document.addEventListener('focusin', function (e) { if (isField(e.target)) bar.classList.add('kb'); });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (!isField(document.activeElement)) bar.classList.remove('kb'); }, 80); });
 
   /* ---------- taps ---------- */
   document.addEventListener('click', function (e) {
     if (e.target.closest('.leaflet-container')) return;
     var a = e.target.closest('a');
-    if (a && a.classList.contains('cell') && a.closest('#calendar')) {
-      e.preventDefault(); e.stopPropagation(); openDay(dayIndexOfCell(a)); return;
-    }
+    if (a && a.classList.contains('cell') && a.closest('#calendar')) { e.preventDefault(); e.stopPropagation(); openDay(cells.indexOf(a)); return; }
     if (a) {
       var href = a.getAttribute('href') || '';
       if (href.charAt(0) === '#') {
         e.preventDefault(); e.stopPropagation();
         var id = href.slice(1);
-        if (id === 'calendar') { show('days'); popAll('days'); V.days.scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-        var t = document.getElementById(id);
-        if (t && bkBody.contains(t)) { show('bookings'); popAll('bookings'); setTimeout(function () { V.bookings.scroller.scrollTo({ top: t.offsetTop - 8, behavior: 'smooth' }); }, 30); }
-        return;
+        if (id === 'calendar') { show('days'); V.days.scroller.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        var g = document.getElementById(id);
+        if (g && g.classList.contains('bkgroup')) { show('bookings'); applyFilter('all'); setTimeout(function () { scrollInto(V.bookings.scroller, g); }, 40); }
       }
       return;
     }
-    var li = e.target.closest('.glist li');
-    if (li) { var key = li.dataset.key, node = guideScreens[key]; push('guide', key, node, { home: node.parentNode, backLabel: 'Guide' }); return; }
+    var rli = e.target.closest('.res li'); if (rli) { openHit(rli._hit); return; }
+    var li = e.target.closest('.glist li'); if (li) { openGuide(li.dataset.key); return; }
+    var pl = e.target.closest('.screen .plain li'); if (pl) { pl.classList.toggle('open'); return; }
     var r = e.target.closest('.row.fold, .bk.fold');
     if (r && !e.target.closest('button')) r.classList.toggle('open');
   }, true);
 
   show('today');
-  /* keep the page from being dragged around as a whole on iOS */
-  document.body.addEventListener('touchmove', function () {}, { passive: true });
 })();
 
 </script>

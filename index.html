@@ -387,6 +387,24 @@ html[data-theme=dark] .mapbox{background:#232B2F;border-color:var(--line)}
 html[data-theme=dark] .cell.pad{color:#4A554F}
 html[data-theme=dark] .vbody a{color:#E3A47F}
 
+/* Go: directions and links */
+.golist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.golist li{border-bottom:1px solid var(--rule)}
+.golink{display:grid;grid-template-columns:28px 1fr 16px;gap:10px;align-items:center;width:100%;padding:10px 2px;
+  text-decoration:none;color:inherit;background:none;border:0;text-align:left;font:inherit;cursor:pointer}
+.golink:active{filter:brightness(.94)}
+.gi{display:flex;align-items:center;justify-content:center}
+.gi svg{width:22px;height:22px;stroke:var(--copper);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gl{display:block;font-weight:600;font-size:.93rem;color:var(--basalt)}
+.gs{display:block;font-size:.78rem;color:var(--soft);margin-top:1px}
+.ga{color:var(--soft);font-size:1rem;text-align:right}
+
+/* wide screens (a Mac or iPad): keep lines readable */
+@media (min-width:820px){
+  .vh,.vbody{max-width:760px;margin-left:auto;margin-right:auto}
+  .vh{padding-left:18px}
+}
+
 </style>
 </head>
 <body>
@@ -1087,6 +1105,118 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
 }));
 </script>
 <script>
+/* "Go" links for each trip day, shown on the day screens and on Today.
+   kind: drive | walk | transit -> Google Maps directions from where you are
+         map -> Google Maps search pin
+         web -> a website
+         guide -> a Guide section in this app
+   [kind, label, target, note] */
+window.DAYLINKS = [
+  /* Fri Dec 18 */ [
+    ['drive', 'JFK Terminal 4', 'JFK Airport Terminal 4', 'Flight 12:50 p.m.'],
+    ['web', 'Manage on Delta', 'https://www.delta.com/mytrips/', 'Check in, seats, bags'],
+    ['web', 'Chile customs affidavit', 'https://www.aduana.cl/', 'Declaracion Jurada, within 48 h of the flight'],
+    ['web', 'Bolivia pre-registration', 'https://www.migracion.gob.bo/', 'SIGEMIG, each person'],
+    ['guide', 'Entry rules and flights', 'Travel', '']
+  ],
+  /* Sat Dec 19 */ [
+    ['map', 'Antofagasta airport', 'Cerro Moreno Airport Antofagasta', 'Land 4:45 a.m. Sixt from 8:00 a.m.'],
+    ['web', 'Manage on Sixt', 'https://www.sixt.com/', 'Car rental'],
+    ['drive', 'La Portada sea arch', 'La Portada Antofagasta', 'Optional, 15 min from the airport'],
+    ['drive', 'Hotel Kimal, San Pedro', 'Hotel Kimal San Pedro de Atacama', '200 mi, about 4 h 30 min'],
+    ['drive', 'Valle de la Luna', 'Valle de la Luna San Pedro de Atacama', '20 min, sunset about 8:20 p.m.'],
+    ['web', 'Hotel Kimal booking', 'https://www.americanexpress.com/en-us/travel/', 'Amex Travel']
+  ],
+  /* Sun Dec 20 */ [
+    ['drive', 'Laguna Chaxa', 'Laguna Chaxa', 'Flamingos, first stop'],
+    ['drive', 'Laguna Miscanti', 'Laguna Miscanti Chile', '13,780 ft'],
+    ['drive', 'Piedras Rojas', 'Piedras Rojas Atacama', 'Last stop'],
+    ['drive', 'Back to Hotel Kimal', 'Hotel Kimal San Pedro de Atacama', ''],
+    ['map', 'Gas stations in San Pedro', 'gas station San Pedro de Atacama', 'Fill the tank for El Tatio tomorrow']
+  ],
+  /* Mon Dec 21 */ [
+    ['drive', 'El Tatio geysers', 'El Tatio Geysers', 'Leave 4:30 a.m., about 2 h'],
+    ['map', 'Putana wetlands', 'Vado de Putana San Pedro de Atacama', 'On the way back'],
+    ['map', 'Machuca village', 'Machuca San Pedro de Atacama', 'On the way back'],
+    ['drive', 'Laguna Cejar', 'Laguna Cejar Atacama', 'Late afternoon, float and sunset']
+  ],
+  /* Tue Dec 22 */ [
+    ['map', 'Cerro Toco', 'Cerro Toco Chile', 'Summit 18,386 ft, off Route 27'],
+    ['guide', 'Cerro Toco notes', 'What to do', ''],
+    ['web', 'Bolivia tour booking', 'https://www.getyourguide.com/', 'Meeting point for 6:40 a.m. tomorrow']
+  ],
+  /* Wed Dec 23 */ [
+    ['web', 'Bolivia tour booking', 'https://www.getyourguide.com/', 'Meet 6:40 a.m., San Pedro meeting point'],
+    ['map', 'Hito Cajon border', 'Hito Cajon Bolivia', 'Bolivian post, breakfast'],
+    ['map', 'Laguna Verde', 'Laguna Verde Bolivia', ''],
+    ['map', 'Laguna Colorada', 'Laguna Colorada Bolivia', ''],
+    ['map', 'Villa Mar refuge', 'Villa Mar Nor Lipez Bolivia', 'Tonight'],
+    ['web', 'Bolivian migration', 'https://www.migracion.gob.bo/', 'SIGEMIG pre-registration']
+  ],
+  /* Thu Dec 24 */ [
+    ['map', 'Italia Perdida', 'Italia Perdida Bolivia', ''],
+    ['map', 'Anaconda Canyon', 'Canon Anaconda Bolivia', ''],
+    ['map', 'Puerto Chuvica salt hostel', 'Puerto Chuvica Bolivia', 'Tonight']
+  ],
+  /* Fri Dec 25 */ [
+    ['map', 'Isla Incahuasi', 'Isla Incahuasi', 'Sunrise on the salt flat'],
+    ['map', 'Colchani', 'Colchani Bolivia', 'Salt museum'],
+    ['map', 'Train cemetery', 'Cementerio de Trenes Uyuni', 'About 2:00 p.m.'],
+    ['map', 'Villa Mar refuge', 'Villa Mar Nor Lipez Bolivia', 'Tonight']
+  ],
+  /* Sat Dec 26 */ [
+    ['drive', 'Hotel Kimal: bags and car', 'Hotel Kimal San Pedro de Atacama', ''],
+    ['map', 'Gas stations near Calama airport', 'gas station near El Loa Airport Calama', 'Fill up before the return'],
+    ['drive', 'Calama airport', 'El Loa Airport Calama', '62 mi. Sixt back by 4:00 p.m.'],
+    ['web', 'Manage on LATAM', 'https://www.latamairlines.com/', 'LA147, 7:47 p.m.'],
+    ['map', 'Hotel Tempo Rent', 'Santa Magdalena 116 Providencia Santiago', 'Uber or the hotel transfer, 25 min'],
+    ['web', 'Uber', 'https://www.uber.com/', ''],
+    ['web', 'Tempo Rent', 'https://www.temporent.cl/', 'Online check-in']
+  ],
+  /* Sun Dec 27 */ [
+    ['transit', 'Barrio Italia', 'Barrio Italia Santiago', 'Design shops, long lunch'],
+    ['transit', 'Cerro San Cristobal', 'Cerro San Cristobal Santiago', 'Funicular up from Bellavista'],
+    ['walk', 'Bellas Artes', 'Barrio Bellas Artes Santiago', 'Cocktails tonight'],
+    ['web', 'Santiago metro', 'https://www.metro.cl/', ''],
+    ['web', 'Uber', 'https://www.uber.com/', '']
+  ],
+  /* Mon Dec 28 */ [
+    ['web', 'Book the wine tour', 'https://gowithguide.com/chile/cl-valparaiso/cars', 'Not booked yet'],
+    ['map', 'Casablanca Valley wineries', 'Casablanca Valley Chile wine', ''],
+    ['map', 'Vina del Mar', 'Vina del Mar Chile', ''],
+    ['map', 'Valparaiso', 'Valparaiso Chile', 'Optional, 15 min past Vina']
+  ],
+  /* Tue Dec 29 */ [
+    ['drive', 'Santiago airport', 'Arturo Merino Benitez International Airport', 'Leave 6:15 a.m. LA406 at 8:40 a.m.'],
+    ['web', 'Manage on LATAM', 'https://www.latamairlines.com/', 'LA406'],
+    ['map', 'Carrasco airport, Localiza', 'Carrasco International Airport', 'Car at 1:30 p.m.'],
+    ['web', 'Manage on EconomyBookings', 'https://www.economybookings.com/', 'Localiza voucher'],
+    ['drive', 'Casa Verde, La Barra', '-34.899132,-54.865143', '75 mi, 1 h 46 min, tolls'],
+    ['web', 'Airbnb trips', 'https://www.airbnb.com/trips', 'Door code 48 h before']
+  ],
+  /* Wed Dec 30 */ [
+    ['drive', 'Jose Ignacio', 'Jose Ignacio Uruguay', 'Long lunch, 40 min east'],
+    ['drive', 'Casapueblo', 'Casapueblo Punta Ballena', 'Sunset'],
+    ['walk', 'La Barra bars', 'Capi Bar La Barra', '29 min on foot']
+  ],
+  /* Thu Dec 31 */ [
+    ['map', 'Punta del Este port', 'Puerto de Punta del Este', 'Fireworks at midnight'],
+    ['walk', 'La Barra bars', 'Capi Bar La Barra', '29 min on foot'],
+    ['walk', 'Walk home to Casa Verde', '-34.899132,-54.865143', ''],
+    ['web', 'Uber', 'https://www.uber.com/', 'Book the ride home early']
+  ],
+  /* Fri Jan 1 */ [
+    ['drive', 'Playa Brava', 'Playa Brava Punta del Este', ''],
+    ['drive', 'Manantiales, Bikini Beach', 'Bikini Beach Manantiales Uruguay', ''],
+    ['map', 'Gas stations near La Barra', 'gas station La Barra Maldonado', 'Fill the tank tonight']
+  ],
+  /* Sat Jan 2 */ [
+    ['drive', 'Carrasco airport', 'Carrasco International Airport', 'Leave 3:00 a.m. Car back by 5:00 a.m.'],
+    ['web', 'Manage on EconomyBookings', 'https://www.economybookings.com/', 'Localiza return'],
+    ['web', 'Manage on Avianca', 'https://www.avianca.com/', '7:20 a.m. through Bogota']
+  ]
+];
+
 /* App shell for the itinerary, modelled on the knee tracker.
    Header bar with live subtitle and a gear; Today / Days / Bookings / Guide tabs;
    sub-screens push a history entry (Safari's back swipe and the Back link both work),
@@ -1319,6 +1449,39 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
   }
   bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.tab); });
 
+
+  /* ---------- Go: directions and key links for a day ---------- */
+  var MODES = { drive: 'driving', walk: 'walking', transit: 'transit' };
+  var GICON = {
+    drive: '<svg viewBox="0 0 24 24"><path d="M4.5 16.5v-4l2-5h11l2 5v4zM6.5 16.5v2.2M17.5 16.5v2.2M4.5 12.5h15"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/></svg>',
+    walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.6" r="1.8"/><path d="M11.5 8.5 9 13l2.5 1.5L10 21M11.5 8.5l3 2 2.5 3M11.5 14.5l3.5 2.5.5 4"/></svg>',
+    transit: '<svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M8.5 16.5 7 20.5M15.5 16.5l1.5 4"/><circle cx="9" cy="13.5" r=".8"/><circle cx="15" cy="13.5" r=".8"/></svg>',
+    map: '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+    web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5c-2.4-2.6-3.6-5.4-3.6-8.5s1.2-5.9 3.6-8.5z"/></svg>',
+    guide: '<svg viewBox="0 0 24 24"><path d="M4.5 5.5c2.5-1 5-1 7.5.5v13c-2.5-1.5-5-1.5-7.5-.5zM19.5 5.5c-2.5-1-5-1-7.5.5v13c2.5-1.5 5-1.5 7.5-.5z"/></svg>'
+  };
+  function goUrl(k, t) {
+    if (MODES[k]) return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(t) + '&travelmode=' + MODES[k];
+    if (k === 'map') return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t);
+    return t;
+  }
+  function goCard(i) {
+    var L = (window.DAYLINKS || [])[i]; if (!L || !L.length) return null;
+    var c = card('Go', 'Google Maps and links'), ul = el('ul', 'golist');
+    L.forEach(function (x) {
+      var k = x[0];
+      var kind = MODES[k] ? 'Directions, ' + (k === 'drive' ? 'driving' : k === 'walk' ? 'walking' : 'transit') : k === 'map' ? 'Map' : k === 'web' ? 'Website' : 'In this app';
+      var inner = '<span class="gi">' + GICON[k] + '</span><span class="gtx"><span class="gl">' + esc(x[1]) + '</span><span class="gs">' +
+        esc(kind + (x[3] ? ' · ' + x[3] : '')) + '</span></span><span class="ga">' + (k === 'guide' ? '›' : '↗') + '</span>';
+      var li = el('li');
+      li.innerHTML = k === 'guide' ? '<button type="button" class="golink" data-guide="' + esc(x[2]) + '">' + inner + '</button>'
+        : '<a class="golink" href="' + esc(goUrl(k, x[2])) + '" target="_blank" rel="noopener">' + inner + '</a>';
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    return c;
+  }
+
   /* ---------- a day ---------- */
   function bookingsFor(i) {
     var gid = (cells[i].getAttribute('href') || '').slice(1), g = gid && document.getElementById(gid);
@@ -1338,6 +1501,7 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
     var reg = regionOf(cells[i]);
     w.appendChild(el('div', 'hero2 ' + reg, '<div class="big">' + esc(dayName(i)) + '</div><div class="sub">' + esc(dayTitle(i)) + ' · Day ' + (i + 1) + ' of ' + cells.length + ' · ' + REGION[reg] + '</div>'));
     w.appendChild(planCard(i, true, 'Plan'));
+    var g = goCard(i); if (g) w.appendChild(g);
     var b = bookingsFor(i); if (b) w.appendChild(b);
     var nav = el('div', 'btnrow');
     if (i > 0) { var p = el('button', null, '‹ ' + esc(dayTitle(i - 1))); p.type = 'button'; p.onclick = function () { swapDay(i - 1); }; nav.appendChild(p); }
@@ -1372,11 +1536,13 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
         ct.appendChild(l); b.appendChild(ct);
       }
       b.appendChild(planCard(0, false, 'Day 1'));
+      var g1 = goCard(0); if (g1) b.appendChild(g1);
     } else if (i < n) {
       var reg = regionOf(cells[i]);
       sub = 'Day ' + (i + 1) + ' of ' + n + ' · ' + REGION[reg] + ' · ' + dateStr;
       b.appendChild(el('div', 'hero2 ' + reg, '<div class="big">' + esc(dayName(i)) + '</div><div class="sub">Day ' + (i + 1) + ' of ' + n + ' · ' + REGION[reg] + '</div>'));
       b.appendChild(planCard(i, true, 'Today'));
+      var gt = goCard(i); if (gt) b.appendChild(gt);
       var bk = bookingsFor(i); if (bk) b.appendChild(bk);
       if (i + 1 < n) b.appendChild(planCard(i + 1, false, 'Tomorrow'));
     } else {
@@ -1514,6 +1680,7 @@ document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',
       }
       return;
     }
+    var gb = e.target.closest('[data-guide]'); if (gb) { show('guide'); openGuide(gb.dataset.guide); return; }
     var rli = e.target.closest('.res li'); if (rli) { openHit(rli._hit); return; }
     var li = e.target.closest('.glist li'); if (li) { openGuide(li.dataset.key); return; }
     var pl = e.target.closest('.screen .plain li'); if (pl) { pl.classList.toggle('open'); return; }

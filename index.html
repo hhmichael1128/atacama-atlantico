@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EDEFEA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Atacama">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<title>Atacama to Atlantico &mdash; 18 Dec 2026 to 2 Jan 2027</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{
+  --salt:#EDEFEA; --card:#F5F6F2; --basalt:#1F2421; --soft:#4A534C;
+  --copper:#8C5A3C; --verdigris:#46786B; --pacific:#2E4A58;
+  --line:#C9CEC4; --rule:rgba(31,36,33,.13);
+  --c-move:#6B7A72; --c-des:#8C5A3C; --c-bol:#A65A6E;
+  --c-scl:#2E4A58; --c-pde:#4A6FA5;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--salt);color:var(--basalt);
+  font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--pacific);text-underline-offset:3px}
+a:hover{color:var(--copper)}
+p{max-width:66ch;margin:0 0 12px}
+
+.hero{padding-top:46px;padding-bottom:22px}
+.hero h1{font-family:var(--serif);font-weight:400;
+  font-size:clamp(2rem,8.5vw,4rem);line-height:1;letter-spacing:-.015em;margin:0 0 16px}
+.hero h1 em{font-style:italic;color:var(--copper)}
+.hmeta{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:.86rem;color:var(--soft);
+  padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.hmeta b{font-weight:600;color:var(--basalt)}
+.calbar{padding-top:20px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.calbar .grid{margin:0 auto 0 0}
+.calbar .key{margin-top:14px}
+.calbar .caption{margin-top:10px}
+.backcal{font-size:.72rem;font-weight:500;color:var(--soft);text-decoration:none;
+  margin-left:12px;padding:2px 9px;border:1px solid var(--line);border-radius:12px;
+  white-space:nowrap;vertical-align:middle}
+.backcal::before{content:"\2191 ";}
+.backcal:hover{border-color:var(--copper);color:var(--copper)}
+.backcal.solo{margin-left:0;font-size:.8rem}
+.overview{padding-top:24px;padding-bottom:36px;border-bottom:1px solid var(--rule)}
+
+h2{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin:0 0 8px}
+h3{font-family:var(--serif);font-weight:400;font-size:1.25rem;margin:32px 0 9px}
+h3:first-child{margin-top:0}
+h4{font-size:.89rem;font-weight:600;margin:24px 0 8px;padding-bottom:6px;
+  border-bottom:1px solid var(--rule);max-width:66ch}
+
+.mapbox{border:1px solid var(--line);background:#E4E7DF;margin:14px 0 6px;position:relative}
+.lmap{height:400px;width:100%}
+.lmap.tall{height:520px}
+.maplinks{font-size:.83rem;color:var(--soft);margin:0 0 6px}
+.caption{font-size:.81rem;color:var(--soft);margin:0 0 4px;max-width:70ch}
+.leaflet-container{background:#dfe3da;font-family:var(--sans)}
+.leaflet-popup-content{font-size:.86rem;line-height:1.45;margin:11px 13px}
+.leaflet-popup-content b{display:block;margin-bottom:3px}
+.leaflet-control-layers{border-radius:4px!important;border:1px solid var(--line)!important;
+  box-shadow:0 1px 4px rgba(0,0,0,.12)!important;font-size:.82rem}
+.leaflet-control-layers-list{padding:2px 4px}
+.tilewarn{display:none;padding:7px 12px;font-size:.8rem;color:var(--soft);
+  background:var(--card);border-top:1px solid var(--line)}
+.leaflet-control-layers label{margin:2px 0;cursor:pointer}
+.pin{width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;background:#8C5A3C;
+  box-shadow:0 0 0 1.5px #8C5A3C,0 1px 3px rgba(0,0,0,.4)}
+.pin.sea{background:#2E4A58;box-shadow:0 0 0 1.5px #2E4A58,0 1px 3px rgba(0,0,0,.4)}
+.pin.bol{background:#A65A6E;box-shadow:0 0 0 1.5px #A65A6E,0 1px 3px rgba(0,0,0,.4)}
+.pin.home{background:#1F2421;width:16px;height:16px;box-shadow:0 0 0 1.5px #1F2421,0 1px 3px rgba(0,0,0,.4)}
+.pin.stop{background:#46786B;width:10px;height:10px;border-width:2px;
+  box-shadow:0 0 0 1.5px #46786B,0 1px 3px rgba(0,0,0,.4)}
+
+.profile{margin:26px 0 0}
+.profile svg{width:100%;height:auto;display:block;overflow:visible}
+.profile .elev-n{display:none}
+@media(max-width:720px){.profile .elev-w{display:none}.profile .elev-n{display:block}}
+.profile figcaption{font-size:.81rem;color:var(--soft);margin-top:10px;max-width:66ch}
+.pf{font-size:12px;fill:#4A534C;font-family:var(--sans)}
+.pf-k{fill:#1F2421;font-weight:600}
+
+details.sec{border-bottom:1px solid var(--rule)}
+details.sec>summary{list-style:none;cursor:pointer;padding:22px 0;
+  display:flex;align-items:baseline;gap:12px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::marker{content:""}
+.stitle{font-family:var(--serif);font-weight:400;font-size:clamp(1.4rem,5vw,2rem);line-height:1.1}
+.sdesc{font-size:.85rem;color:var(--soft);flex:1;min-width:0}
+.chev{margin-left:auto;width:11px;height:11px;flex:none;align-self:center;
+  border-right:2px solid var(--copper);border-bottom:2px solid var(--copper);
+  transform:rotate(45deg);transition:transform .15s}
+details.sec[open]>summary .chev{transform:rotate(-135deg)}
+.sbody{padding:0 0 40px}
+
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:520px}
+.dow{font-size:.66rem;color:var(--soft);text-align:center;padding-bottom:4px}
+.cell{aspect-ratio:1;border-radius:3px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:.78rem;color:var(--line);position:relative}
+.cell.pad{color:#CBD2C7}
+.cell.on{color:#fff;font-weight:600}
+.cell .mv{font-size:.52rem;line-height:1;opacity:.92;margin-top:1px}
+.cell .mo{position:absolute;top:2px;left:4px;font-size:.5rem;opacity:.8}
+.c-move{background:var(--c-move)}.c-des{background:var(--c-des)}
+.c-bol{background:var(--c-bol)}
+.c-scl{background:var(--c-scl)}.c-pde{background:var(--c-pde)}
+.key{display:flex;flex-wrap:wrap;gap:7px 16px;font-size:.78rem;color:var(--soft);margin:20px 0 0}
+.key span{display:flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:3px;flex:none}
+
+/* clickable calendar cells */
+a.cell{text-decoration:none;transition:transform .1s,box-shadow .1s}
+a.cell:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(31,36,33,.22)}
+a.cell:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.cell .dot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;
+  background:#fff;opacity:.55}
+.cell .dot.done{background:#8CE0B8;opacity:1}
+.cell .dot.urgent{background:#FFC98A;opacity:1}
+.cell .dot.todo{background:#fff;opacity:.55}
+
+/* booking cards */
+.bklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;
+  margin:10px 0 0;max-width:none}
+.bk{border:1px solid var(--line);background:var(--card);padding:14px 16px;border-left-width:3px}
+.bk.done{border-left-color:var(--verdigris)}
+.bk.urgent{border-left-color:var(--copper)}
+.bk.todo{border-left-color:var(--line)}
+.bk-top{display:flex;align-items:baseline;gap:10px;margin-bottom:5px}
+.bk-kind{font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.bk-status{margin-left:auto;font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:10px}
+.bk-status.done{background:#DCEBE2;color:#2E5B45}
+.bk-status.urgent{background:#F2E0D2;color:#7A4526}
+.bk-status.todo{background:#E4E7DF;color:var(--soft)}
+.bk-title{font-weight:600;font-size:.95rem;line-height:1.3}
+.bk-by{display:block;font-size:.8rem;color:var(--soft);margin-top:2px}
+.bk-ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1rem;font-weight:600;
+  letter-spacing:.09em;margin:9px 0 2px;color:var(--basalt)}
+.bk-ref.blank{font-size:.72rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  color:#A8B0A4;border-bottom:1px dashed var(--line);padding-bottom:12px;max-width:170px}
+.bk-detail{font-size:.85rem;color:var(--soft);margin-top:7px;line-height:1.45}
+.bk-link{display:inline-block;margin-top:9px;font-size:.82rem}
+
+
+.strip{margin-top:30px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:60px 8px 1fr;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--rule);align-items:start}
+.row .dt{font-size:.78rem;font-weight:600;color:var(--soft);padding-top:2px}
+.row .bar{width:5px;border-radius:3px;align-self:stretch;min-height:20px}
+.row .tx{font-size:.91rem;max-width:62ch}
+.row .tx .sm{color:var(--soft);font-size:.85rem;display:block;margin-top:2px}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0 0;min-width:440px}
+.tbl th{text-align:left;font-size:.75rem;font-weight:600;color:var(--soft);
+  padding:0 12px 8px 0;border-bottom:1px solid var(--basalt)}
+.tbl td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl td:first-child{font-weight:600;color:var(--copper);font-size:.81rem}
+.tbl.w td:first-child{color:var(--basalt)}
+.tbl .r{font-weight:600}
+.tbl .m{color:var(--soft);font-size:.83rem;margin-top:2px}
+.tbl .num{white-space:nowrap;font-weight:600}
+
+ul.plain{list-style:none;margin:0;padding:0;max-width:68ch}
+ul.plain li{padding:12px 0;border-bottom:1px dotted var(--rule)}
+ul.plain li:last-child{border-bottom:0}
+.nm{font-weight:600;font-size:.94rem}
+.tg{font-size:.73rem;color:var(--verdigris);margin-left:8px;font-weight:500}
+.wy{font-size:.89rem;color:var(--soft);margin-top:3px}
+
+ul.pack{list-style:none;margin:0;padding:0;max-width:68ch;columns:2;column-gap:30px}
+ul.pack li{font-size:.88rem;padding:5px 0;break-inside:avoid}
+ul.pack li span{color:var(--soft)}
+@media(max-width:620px){ul.pack{columns:1}}
+
+.note{border-left:3px solid var(--copper);padding:2px 0 2px 16px;margin:20px 0 0;
+  max-width:64ch;font-size:.9rem}
+.win{border-left-color:var(--verdigris)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0}
+.cards div{background:var(--card);padding:16px 18px}
+.cards .k{font-size:.74rem;color:var(--soft);margin-bottom:3px}
+.cards .v{font-family:var(--serif);font-size:1.6rem;line-height:1.1}
+.cards .n{font-size:.78rem;color:var(--soft);margin-top:4px}
+
+ol.pri{list-style:none;margin:0;padding:0;max-width:66ch;counter-reset:p}
+ol.pri li{padding:13px 0 13px 36px;position:relative;border-bottom:1px dotted var(--rule);font-size:.92rem}
+ol.pri li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:12px;
+  font-family:var(--serif);font-size:1.1rem;color:var(--copper)}
+ol.pri li:last-child{border-bottom:0}
+
+.q{max-width:66ch;padding:17px 0;border-bottom:1px dotted var(--rule)}
+.q:last-child{border-bottom:0}
+.q .ask{font-weight:600;font-size:.97rem;margin-bottom:3px}
+.q .opt{font-size:.9rem;color:var(--soft)}
+.q .opt span{color:var(--basalt)}
+footer{padding:28px 0 56px;font-size:.78rem;color:var(--soft)}
+
+@media(max-width:720px){
+  .wrap{padding:0 16px}
+  .hero{padding-top:34px;padding-bottom:18px}
+  .lmap{height:330px}.lmap.tall{height:400px}
+  .cell .mv{display:none}
+  .row{grid-template-columns:52px 7px 1fr;gap:9px}
+  details.sec>summary{flex-wrap:wrap;padding:18px 0}
+  .sdesc{flex-basis:100%;order:3}
+}
+
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <h1>Atacama to <em>Atlantico</em></h1>
+  <div class="hmeta"><span><b>18 Dec 2026 to 2 Jan 2027</b></span><span>15 nights</span><span>Chile, Bolivia and Uruguay</span><span>4 flights</span><span>800 mi of driving</span><span>15 &deg;F to 90 &deg;F</span><span><b>10 of 10 booked</b></span></div>
+</header>
+
+<section class="calbar wrap" id="calendar">
+<div class="grid">
+<div class="dow">S</div>
+<div class="dow">M</div>
+<div class="dow">T</div>
+<div class="dow">W</div>
+<div class="dow">T</div>
+<div class="dow">F</div>
+<div class="dow">S</div>
+<div class="cell pad"><span class="mo">DEC</span>13</div>
+<div class="cell pad">14</div>
+<div class="cell pad">15</div>
+<div class="cell pad">16</div>
+<div class="cell pad">17</div>
+<a class="cell on c-move" href="#bk-dec18" title="Fri Dec 18 &mdash; New York to Antofagasta">18<span class="mv">FLY</span><span class="dot done"></span></a>
+<a class="cell on c-des" href="#bk-dec19" title="Sat Dec 19 &mdash; San Pedro, then Valle de la Luna">19<span class="mv">ARRIVE</span><span class="dot done"></span></a>
+<a class="cell on c-des" href="#bk-dec19" title="Sun Dec 20 &mdash; Altiplanic lagoons">20<span class="dot done"></span></a>
+<a class="cell on c-des" href="#bk-dec19" title="Mon Dec 21 &mdash; El Tatio geysers, self-drive">21<span class="dot done"></span></a>
+<a class="cell on c-des" href="#bk-dec19" title="Tue Dec 22 &mdash; Cerro Toco, self-drive">22<span class="dot done"></span></a>
+<a class="cell on c-bol" href="#bk-dec23" title="Wed Dec 23 &mdash; Bolivia, day 1. Lagoons and geysers">23<span class="mv">TOUR</span><span class="dot done"></span></a>
+<a class="cell on c-bol" href="#bk-dec23" title="Thu Dec 24 &mdash; Bolivia, day 2. Christmas Eve">24<span class="dot done"></span></a>
+<a class="cell on c-bol" href="#bk-dec23" title="Fri Dec 25 &mdash; Bolivia, day 3. Salar de Uyuni">25<span class="dot done"></span></a>
+<a class="cell on c-scl" href="#bk-dec26" title="Sat Dec 26 &mdash; Back to San Pedro, Calama, fly to Santiago">26<span class="mv">FLY</span><span class="dot done"></span></a>
+<a class="cell on c-scl" href="#bk-dec26" title="Sun Dec 27 &mdash; Santiago. Slow day">27<span class="dot done"></span></a>
+<a class="cell on c-scl" href="#bk-dec26" title="Mon Dec 28 &mdash; Wine and Vina del Mar tour">28<span class="dot todo"></span></a>
+<a class="cell on c-pde" href="#bk-dec29" title="Tue Dec 29 &mdash; Fly to Montevideo, drive to the house in La Barra">29<span class="mv">FLY</span><span class="dot done"></span></a>
+<a class="cell on c-pde" href="#bk-dec29" title="Wed Dec 30 &mdash; Punta del Este">30<span class="dot done"></span></a>
+<a class="cell on c-pde" href="#bk-dec29" title="Thu Dec 31 &mdash; New Year's Eve">31<span class="mv">NYE</span><span class="dot done"></span></a>
+<a class="cell on c-pde" href="#bk-dec29" title="Fri Jan 1 &mdash; Last full day"><span class="mo">JAN</span>1<span class="dot done"></span></a>
+<a class="cell on c-move" href="#bk-jan02" title="Sat Jan 2 &mdash; Drive to Carrasco, fly to New York">2<span class="mv">FLY</span><span class="dot done"></span></a>
+</div>
+<div class="key"><span><i class="c-move"></i>In transit</span><span><i class="c-des"></i>Atacama Desert</span><span><i class="c-bol"></i>Bolivia tour</span><span><i class="c-scl"></i>Santiago</span><span><i class="c-pde"></i>Uruguay</span></div>
+  <p class="caption">Tap any day for its bookings. Green dot confirmed, amber do now, white still open.</p>
+</section>
+
+<section class="overview wrap">
+  <h2>The whole trip</h2>
+  <p class="caption">You land at Antofagasta and drive up to San Pedro. You loop through the Bolivian altiplano to the Salar de Uyuni and back. You fly out of Calama to Santiago, then across the continent to Uruguay. Use the control at the top right of any map to switch between street, terrain and satellite.</p>
+  <div class="mapbox"><div id="m0" class="lmap tall"></div><div class="tilewarn">Satellite imagery is unavailable right now. Showing the street map.</div></div>
+  <p class="maplinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+de+Atacama">San Pedro</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Salar+de+Uyuni">Salar de Uyuni</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Santiago+Chile">Santiago</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Punta+del+Este+Uruguay">Punta del Este</a></p>
+  <figure class="profile">
+    <svg class="elev-w" viewBox="0 0 1000 216" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation profile. Daily high points climb from 8,200 ft on 19 December to 18,386 ft at Cerro Toco on the 22nd while you sleep at 7,900 ft. Three nights in Bolivia follow at 12,000 to 12,800 ft. Then Santiago at 1,706 ft and Uruguay at sea level."><rect x="333.3" y="8" width="200.0" height="162" fill="#A65A6E" fill-opacity=".09"/><line x1="0" y1="170" x2="1000" y2="170" stroke="#C9CEC4"/><path d="M0.0,170.0 L66.7,104.0 L133.3,59.1 L200.0,55.9 L266.7,22.0 L333.3,41.2 L400.0,61.3 L466.7,67.0 L533.3,51.7 L600.0,146.7 L666.7,156.3 L733.3,156.3 L800.0,170.0 L866.7,170.0 L933.3,170.0 L1000.0,170.0 L1000,170 L0,170 Z" fill="#8C5A3C" fill-opacity=".14"/><path d="M0.0,170.0 L66.7,104.0 L133.3,59.1 L200.0,55.9 L266.7,22.0 L333.3,41.2 L400.0,61.3 L466.7,67.0 L533.3,51.7 L600.0,146.7 L666.7,156.3 L733.3,156.3 L800.0,170.0 L866.7,170.0 L933.3,170.0 L1000.0,170.0" fill="none" stroke="#8C5A3C" stroke-width="2.2" stroke-linejoin="round"/><path d="M0.0,170.0 L66.7,106.4 L133.3,106.4 L200.0,106.4 L266.7,106.4 L333.3,67.0 L400.0,73.4 L466.7,67.0 L533.3,156.3 L600.0,156.3 L666.7,156.3 L733.3,170.0 L800.0,170.0 L866.7,170.0 L933.3,170.0 L1000.0,170.0" fill="none" stroke="#46786B" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/><circle cx="266.7" cy="22.0" r="4.5" fill="#8C5A3C"/><circle cx="200.0" cy="55.9" r="3.5" fill="#8C5A3C"/><circle cx="133.3" cy="59.1" r="3.5" fill="#8C5A3C"/><circle cx="333.3" cy="41.2" r="3.5" fill="#A65A6E"/><line x1="533.3" y1="16" x2="533.3" y2="182" stroke="#2E4A58" stroke-dasharray="3 4"/><line x1="733.3" y1="16" x2="733.3" y2="182" stroke="#4A6FA5" stroke-dasharray="3 4"/><text class="pf" style="font-size:13px" x="433.3" y="162" text-anchor="middle" fill="#A65A6E">Bolivia</text><text class="pf pf-k" style="font-size:13px" x="257.7" y="26.0" text-anchor="end">Cerro Toco 18,386 ft</text><text class="pf" style="font-size:13px" x="202.0" y="74.9" text-anchor="middle">El Tatio</text><text class="pf" style="font-size:13px" x="127.3" y="51.1" text-anchor="end">Lagoons</text><text class="pf" style="font-size:13px" x="341.3" y="34.2" text-anchor="start">Sol de Manana 16,000 ft</text><text class="pf" style="font-size:13px" x="339.3" y="140" text-anchor="start">Nights 12,000 to 12,800 ft</text><text class="pf" style="font-size:13px" x="70.7" y="123.4" text-anchor="start">Sleeping at 7,900 ft</text><text class="pf" style="font-size:13px" x="539.3" y="195" text-anchor="start">Fly to Santiago</text><text class="pf" style="font-size:13px" x="739.3" y="211" text-anchor="start">Fly to Montevideo</text><text class="pf" style="font-size:13px" x="666.7" y="142.3" text-anchor="middle">Santiago 1,706 ft</text><text class="pf" style="font-size:13px" x="896.7" y="163" text-anchor="middle">Punta del Este</text></svg><svg class="elev-n" viewBox="0 0 600 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Elevation profile. Daily high points climb from 8,200 ft on 19 December to 18,386 ft at Cerro Toco on the 22nd while you sleep at 7,900 ft. Three nights in Bolivia follow at 12,000 to 12,800 ft. Then Santiago at 1,706 ft and Uruguay at sea level."><rect x="200.0" y="34" width="120.0" height="228" fill="#A65A6E" fill-opacity=".09"/><line x1="0" y1="262" x2="600" y2="262" stroke="#C9CEC4"/><path d="M0.0,262.0 L40.0,163.0 L80.0,95.6 L120.0,90.9 L160.0,40.0 L200.0,68.8 L240.0,99.0 L280.0,107.4 L320.0,84.5 L360.0,227.0 L400.0,241.4 L440.0,241.4 L480.0,262.0 L520.0,262.0 L560.0,262.0 L600.0,262.0 L600,262 L0,262 Z" fill="#8C5A3C" fill-opacity=".14"/><path d="M0.0,262.0 L40.0,163.0 L80.0,95.6 L120.0,90.9 L160.0,40.0 L200.0,68.8 L240.0,99.0 L280.0,107.4 L320.0,84.5 L360.0,227.0 L400.0,241.4 L440.0,241.4 L480.0,262.0 L520.0,262.0 L560.0,262.0 L600.0,262.0" fill="none" stroke="#8C5A3C" stroke-width="2.6" stroke-linejoin="round"/><path d="M0.0,262.0 L40.0,166.6 L80.0,166.6 L120.0,166.6 L160.0,166.6 L200.0,107.4 L240.0,117.1 L280.0,107.4 L320.0,241.4 L360.0,241.4 L400.0,241.4 L440.0,262.0 L480.0,262.0 L520.0,262.0 L560.0,262.0 L600.0,262.0" fill="none" stroke="#46786B" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/><circle cx="160.0" cy="40.0" r="4.5" fill="#8C5A3C"/><circle cx="120.0" cy="90.9" r="3.5" fill="#8C5A3C"/><circle cx="80.0" cy="95.6" r="3.5" fill="#8C5A3C"/><circle cx="200.0" cy="68.8" r="3.5" fill="#A65A6E"/><line x1="320.0" y1="34" x2="320.0" y2="274" stroke="#2E4A58" stroke-dasharray="3 4"/><line x1="440.0" y1="34" x2="440.0" y2="274" stroke="#4A6FA5" stroke-dasharray="3 4"/><text class="pf pf-k" style="font-size:16px" x="160.0" y="28.0" text-anchor="middle">Cerro Toco 18,386 ft</text><text class="pf" style="font-size:16px" x="124.0" y="114.9" text-anchor="middle">El Tatio</text><text class="pf" style="font-size:16px" x="74.0" y="87.6" text-anchor="end">Lagoons</text><text class="pf" style="font-size:16px" x="208.0" y="60.8" text-anchor="start">16,000 ft</text><text class="pf" style="font-size:16px" x="260.0" y="252" text-anchor="middle" fill="#A65A6E">Bolivia</text><text class="pf" style="font-size:16px" x="44.0" y="188.6" text-anchor="start">Sleeping 7,900 ft</text><text class="pf" style="font-size:16px" x="326.0" y="288" text-anchor="start">Fly to Santiago</text><text class="pf" style="font-size:16px" x="600" y="314" text-anchor="end">Fly to Montevideo</text><text class="pf" style="font-size:16px" x="400.0" y="227.4" text-anchor="middle">Santiago</text><text class="pf" style="font-size:16px" x="540.0" y="254" text-anchor="middle">Punta</text></svg>
+    <figcaption>The solid line is the highest point you reach each day. The dashed line is where you sleep. Three days climb a ladder to 18,386 ft while every night is spent at 7,900 ft. That ladder is what makes Bolivia comfortable: three nights at 12,000 to 12,800 ft, the highest beds of the trip.</figcaption>
+  </figure>
+</section>
+
+<main class="wrap">
+<details class="sec">
+  <summary><span class="stitle">Day by day</span><span class="sdesc">All sixteen days in order.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <p class="caption"><a class="backcal solo" href="#calendar">Back to calendar</a></p>
+    <div class="strip"><div class="row"><div class="dt">Fri Dec 18</div><div class="bar" style="background:#6B7A72"></div><div class="tx"><b>New York to Antofagasta.</b> <b>JFK 12:50 p.m., LATAM through Lima.</b> 13 h 55 min with a 3 h 20 min stop at Lima. You land at Antofagasta at 4:45 a.m. tomorrow.<span class="sm">Sleep on the Lima leg. You drive 200 mi in the morning and it is the longest drive of the trip.</span></div></div>
+<div class="row"><div class="dt">Sat Dec 19</div><div class="bar" style="background:#8C5A3C"></div><div class="tx"><b>San Pedro, then Valle de la Luna.</b> <b>Land 4:45 a.m. Sixt releases the car at 8:00 a.m.</b> Sunrise is about 6:45 a.m., so the drive is in daylight. La Portada is 15 min from the terminal if you want the sea arch first.<span class="sm">Drive 200 mi northeast, 4 h 30 min. In San Pedro by about 1:00 p.m. Check in at Hotel Kimal on Caracoles. Buy sunscreen, drink water, rest. Then Valle de la Luna: 20 min away, sunset near 8:20 p.m., and at 8,200 ft it asks nothing of you on day one. Walk the valley floor. Do not drive between viewpoints.</span></div></div>
+<div class="row"><div class="dt">Sun Dec 20</div><div class="bar" style="background:#8C5A3C"></div><div class="tx"><b>Altiplanic lagoons.</b> <b>Drive yourselves. Out about 8:00 a.m., back late afternoon.</b> Laguna Chaxa on the salt flat for flamingos, then Miscanti and Miniques at 13,780 ft, then Piedras Rojas. Entry is about 15,000 CLP, collected separately at each gate.<span class="sm">Climb high, sleep low. This is the first of three high days that make Cerro Toco possible, and Bolivia after it. Walk the marked loops slowly on purpose.</span></div></div>
+<div class="row"><div class="dt">Mon Dec 21</div><div class="bar" style="background:#8C5A3C"></div><div class="tx"><b>El Tatio geysers.</b> <b>Drive yourselves. Leave at 4:30 a.m.</b> 14,173 ft, 15 to 25 &deg;F at sunrise. Entry is 15,000 CLP each, cash only at the gate. Steam is visible only in cold air. On the way back, stop at the Putana wetlands and Machuca village. Back about midday.<span class="sm">Your second high day. Sleep in the afternoon, then Laguna Cejar for the salt float and the sunset. Seal your phone in a bag. Be in bed early: tomorrow starts at 6:00 a.m. and finishes at 18,386 ft.</span></div></div>
+<div class="row"><div class="dt">Tue Dec 22</div><div class="bar" style="background:#8C5A3C"></div><div class="tx"><b>Cerro Toco. Then pack for Bolivia.</b> <b>Drive yourselves. Leave about 6:00 a.m. Summit 18,386 ft.</b> About 1 h 15 min up Route 27 and the old sulfur mine road to a trailhead at roughly 17,000 ft. Then two to three hours return on scree, no scrambling. If the barrier on the mine road is staffed and they turn you back, take the day easy instead.<span class="sm">Back by early afternoon. Then pack one small bag each for four days. Leave the main bags at Kimal and confirm the car can stay in their parking until the 26th. Bed early: the pickup is 6:40 a.m.</span></div></div>
+<div class="row"><div class="dt">Wed Dec 23</div><div class="bar" style="background:#A65A6E"></div><div class="tx"><b>Bolivia, day 1. Lagoons and geysers.</b> <b>Meet 6:40 a.m. for a 7:00 a.m. start. Check out of Kimal first.</b> Minibus to the border, Chilean exit, then breakfast at the Bolivian post at Hito Cajon, 14,700 ft. Change to a 4x4. Laguna Blanca, Laguna Verde under Licancabur, the Dali desert, the Polques hot springs, the Sol de Manana geysers at about 16,000 ft, then Laguna Colorada and its flamingos.<span class="sm">Night at the Villa Mar refuge, about 12,800 ft. This is the highest night of the trip. Basic rooms, cold after dark, power for a few hours. Bring a swimsuit for Polques and cash for the park entry.</span></div></div>
+<div class="row"><div class="dt">Thu Dec 24</div><div class="bar" style="background:#A65A6E"></div><div class="tx"><b>Bolivia, day 2. Rocks and canyons. Christmas Eve.</b> <b>Italia Perdida, the lagoons, Anaconda Canyon.</b> Rock formations at Italia Perdida, the Vinto and Catal lagoons, the Tomas Lakha cave paintings and a walk along Anaconda Canyon. Then north toward the salt flat.<span class="sm">Night at a salt hostel at Puerto Chuvica on the edge of the salar, about 12,000 ft. Walls and beds are made of salt. Nochebuena here is dinner with the other groups. Buy wine or something to share in San Pedro before you leave.</span></div></div>
+<div class="row"><div class="dt">Fri Dec 25</div><div class="bar" style="background:#A65A6E"></div><div class="tx"><b>Bolivia, day 3. Salar de Uyuni.</b> <b>Depart 5:00 a.m. for sunrise on the salt flat.</b> Incahuasi island and its giant cactus, the Ojos del Salar, the salt museum, Colchani, then the train cemetery at Uyuni at about 2:00 p.m.<span class="sm">Then the long drive back south to Villa Mar for the night, about 12,800 ft. This is the longest day in the jeep. Christmas Day is a working day for the drivers.</span></div></div>
+<div class="row"><div class="dt">Sat Dec 26</div><div class="bar" style="background:#2E4A58"></div><div class="tx"><b>Back to Chile, fly to Santiago.</b> <b>Depart Villa Mar 5:00 a.m. San Pedro around noon.</b> Collect the bags and the car at Kimal. Drive 62 mi to Calama airport, 1 h 30 min. Fill the tank and return the car by 4:00 p.m. LATAM LA147 leaves at 7:47 p.m. and lands in Santiago at 9:51 p.m.<span class="sm">Uber or the hotel transfer to the apartment in Providencia, 25 min. There by about 11:00 p.m. The fourth person joins you in Santiago. Lastarria and Bellavista are 10 min by Uber. Dinner that late is normal in Santiago, so Saturday night is still on. Decide when you land. If the group is done, Sunday is a good bar night.</span></div></div>
+<div class="row"><div class="dt">Sun Dec 27</div><div class="bar" style="background:#2E4A58"></div><div class="tx"><b>Santiago. Slow day.</b> <b>Barrio Italia and Cerro San Cristobal.</b> Design shops, courtyards and long lunches. Sunday is its best day.<span class="sm">Drop the Bolivia clothes at the hotel laundry, 9:00 to 11:00 a.m., or a lavanderia nearby. Cocktails in Bellas Artes tonight. Bar night, not a club night.</span></div></div>
+<div class="row"><div class="dt">Mon Dec 28</div><div class="bar" style="background:#2E4A58"></div><div class="tx"><b>Wine and Vina del Mar day.</b> <b>Guided tour with pickup at the hotel, 1 h to 1 h 30 min each way on Route 68.</b> Casablanca Valley wineries first, then the beach and seafront of Vina del Mar.<span class="sm">Chilean museums close on Mondays, which is why this day goes out of town. Nobody drives, so everyone can taste. Back by early evening and an early night: tomorrow's flight leaves at 8:40 a.m.</span></div></div>
+<div class="row"><div class="dt">Tue Dec 29</div><div class="bar" style="background:#4A6FA5"></div><div class="tx"><b>Punta del Este.</b> <b>LATAM LA406, Santiago 8:40 a.m. to Montevideo 10:53 a.m.</b> Leave the hotel by 6:15 a.m. Lunch at the airport or in Montevideo. Collect the Localiza car at 1:30 p.m. and drive 75 mi east to Casa Verde in La Barra, 1 h 46 min, with tolls.<span class="sm">At the house about 3:20 p.m. Check-in is from 3:00 p.m. with a smart lock: the code appears in the Airbnb app 48 h before. Arriving today and not tomorrow is deliberate: the coast fills up on the 30th and 31st.</span></div></div>
+<div class="row"><div class="dt">Wed Dec 30</div><div class="bar" style="background:#4A6FA5"></div><div class="tx"><b>Punta del Este.</b> <b>Beach, then the first big night.</b> Jose Ignacio for a long lunch. Casapueblo for sunset.<span class="sm">Dinner at 11:00 p.m. Drinks at 1:00 a.m. Clubs from 3:00 a.m. The La Barra bars are 29 min on foot from the house. Leave the car there at night: Uruguay's alcohol limit for drivers is zero. Buy New Year tickets today.</span></div></div>
+<div class="row"><div class="dt">Thu Dec 31</div><div class="bar" style="background:#4A6FA5"></div><div class="tx"><b>New Year's Eve.</b> <b>Fireworks over the port at midnight.</b> Beach clubs and hotels run parties after.<span class="sm">Clubs fill from 3:00 a.m. and run past sunrise. Book the ride home before you go out, or plan on the 29 min walk back. Cars are scarce and expensive at 5:00 a.m.</span></div></div>
+<div class="row"><div class="dt">Fri Jan 1</div><div class="bar" style="background:#4A6FA5"></div><div class="tx"><b>The last full day.</b> <b>Sleep off New Year, then take the day.</b> Beach, a long lunch, an asado on the grill at the house.<span class="sm">Whoever drives tomorrow does not drink today. Fill the tank this evening. Be asleep by 9:00 p.m. You are up at 2:15 a.m.</span></div></div>
+<div class="row"><div class="dt">Sat Jan 2</div><div class="bar" style="background:#6B7A72"></div><div class="tx"><b>Punta del Este to New York.</b> <b>Leave the house at 3:00 a.m. and drive to Carrasco.</b> 75 mi west, about 1 h 35 min on an empty road. Return the car by about 5:00 a.m., which is 2 h 20 min before the flight. The booking says 6:00 a.m., so return it early. Checkout is 10:00 a.m., so just lock up and go.<span class="sm">Avianca 7:20 a.m. through Bogota, JFK 10:35 p.m. 17 h 15 min, with a 5 h 30 min stop at Bogota. One checked bag of 23 kg is included in the Flex fare.</span></div></div></div>
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Bookings</span><span class="sdesc">10 of 10 booked. 0 to do now. Tap any date in the calendar to jump here.</span><span class="chev"></span></summary>
+  <div class="sbody">
+<div class="cards">
+<div><div class="k">Booked</div><div class="v">10 of 10</div><div class="n">All four flights, both cars, the tour and all four stays</div></div>
+<div><div class="k">Do now</div><div class="v">0</div><div class="n">Nothing urgent</div></div>
+<div><div class="k">Still open</div><div class="v">6</div><div class="n">Kimal, the wine tour, the car return and forms</div></div>
+</div>
+<h3 id="bk-dec18">Fri 18 December<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk done"><div class="bk-top"><span class="bk-kind">Flight</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">New York to Antofagasta</div><span class="bk-by">Delta, operated by LATAM</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">DL6063 leaves JFK Terminal 4 at 12:50 p.m. 3 h 20 min at Lima. LA2373 lands at Antofagasta 4:45 a.m. on the 19th. 13 h 55 min total. Seats 23A and 5A. One way, non-refundable.</div><a class="bk-link" href="https://www.delta.com/mytrips/">Manage on Delta</a></div></div>
+<h3 id="bk-dec19">Sat 19 to Tue 22 December<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk done"><div class="bk-top"><span class="bk-kind">Car</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Hyundai Tucson 4WD, 8 days</div><span class="bk-by">Sixt, standard SUV or similar</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Collect at Antofagasta airport 8:00 a.m. on the 19th. Return at Calama airport, El Loa, 4:00 p.m. on the 26th. Automatic, 5 seats, 4 bags. Sixt holds the car up to 60 min after the pickup time. Bring a physical driving licence, your passport and a physical credit card in the renter's name.</div><a class="bk-link" href="https://www.sixt.com/">Manage on Sixt</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Lodging</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Hotel Kimal, 4 nights</div><span class="bk-by">Amex Travel, Family Room, paid</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Domingo Atienza 452, corner of Caracoles, in the centre of town and on every tour pickup route. Check in 19 December, check out 23 December. Hotel confirmation 9105379736025, phone +56 55 585 1030. Nothing due at the property. Confirm the booking lists three adults.</div><a class="bk-link" href="https://www.americanexpress.com/en-us/travel/">Manage on Amex Travel</a></div></div>
+<h3 id="bk-dec23">Wed 23 to Sat 26 December<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk done"><div class="bk-top"><span class="bk-kind">Tour</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">San Pedro to the Uyuni salt flats, 4 days</div><span class="bk-by">GetYourGuide, booked by Jack. Inspires Viagens runs it.</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Arrive 6:40 a.m. for a 7:00 a.m. start on the 23rd at the San Pedro meeting point. Ends at the San Pedro bus terminal or the centre on the 26th, around noon to 2:00 p.m. Shared jeep, driver, all meals and three nights of beds. 3 adults, paid. Free cancellation until 7:00 a.m. on 22 December.</div><a class="bk-link" href="https://www.getyourguide.com/">Open in GetYourGuide</a></div><div class="bk todo"><div class="bk-top"><span class="bk-kind">Arrange</span><span class="bk-status todo">To arrange</span></div><div class="bk-title">Car and bags at Kimal for four nights</div><span class="bk-by">Ask the hotel before you arrive</span><div class="bk-ref blank">Reference</div><div class="bk-detail">You check out on the 23rd and collect everything on the 26th. Ask Kimal to keep the main bags in storage and the car in their parking. Do not leave bags in the car for four days.</div><a class="bk-link" href="https://www.google.com/maps/search/?api=1&amp;query=Hotel+Kimal+San+Pedro+de+Atacama">Hotel Kimal</a></div></div>
+<h3 id="bk-dec26">Sat 26 to Mon 28 December<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk done"><div class="bk-top"><span class="bk-kind">Flight</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Calama to Santiago</div><span class="bk-by">LATAM LA147</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Departs Calama 7:47 p.m. on 26 December, lands in Santiago 9:51 p.m. The car is due at Calama at 4:00 p.m., so there is time to spare.</div><a class="bk-link" href="https://www.latamairlines.com/">Manage on LATAM</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Lodging</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Hotel Tempo Rent, 3 nights</div><span class="bk-by">Hotel website, two-bedroom penthouse</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Santa Magdalena 116, Providencia, 2 min on foot to Los Leones metro. Check in from 3:00 p.m. on 26 December, check out by 12:00 p.m. on 29 December. 4 adults, penthouse with two bedrooms, bed and breakfast. Paid at the hotel. Free cancellation until 11:59 p.m. on 24 December, Chile time. At check-in they hold one night, about $194, on a card or in cash, and return it at checkout. The confirmation says the 19 percent IVA is paid at the hotel: foreign tourists who pay in US dollars and show the passport and PDI tourist card are exempt, so ask for the exemption. The hotel runs a 24-hour airport transfer, which works for the 11:00 p.m. arrival and the 6:15 a.m. departure. Do the online check-in for all four before you arrive. Phone and WhatsApp +56 2 2519 4000.</div><a class="bk-link" href="https://www.temporent.cl/">Tempo Rent website</a></div><div class="bk todo"><div class="bk-top"><span class="bk-kind">Tour</span><span class="bk-status todo">To do</span></div><div class="bk-title">Wine and Vina del Mar tour, Mon 28 Dec</div><span class="bk-by">Private guided day for 4, pickup at Tempo Rent</span><div class="bk-ref blank">Reference</div><div class="bk-detail">Casablanca Valley wineries on Route 68, then the beach city of Vina del Mar. About 8 to 9 h, back by early evening. Ask for a fixed price for four that says whether the tastings are included. Valparaiso is 15 min past Vina if you want to add it. Tips are not included: about 10 percent is normal.</div><a class="bk-link" href="https://gowithguide.com/chile/cl-valparaiso/cars">Driver-guides on GoWithGuide</a></div></div>
+<h3 id="bk-dec29">Tue 29 December to Fri 1 January<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk done"><div class="bk-top"><span class="bk-kind">Flight</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Santiago to Montevideo</div><span class="bk-by">LATAM LA406</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Departs Santiago 8:40 a.m. on 29 December, lands in Montevideo 10:53 a.m. Leave the hotel by 6:15 a.m.</div><a class="bk-link" href="https://www.latamairlines.com/">Manage on LATAM</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Car</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Volkswagen Polo, 4 days</div><span class="bk-by">Localiza, through EconomyBookings</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Collect at Montevideo airport, Carrasco, at 1:30 p.m. on 29 December. Keep that time: the drive is 1 h 46 min, so you reach the house about 3:20 p.m., just after the 3:00 p.m. check-in. Return at Carrasco at 6:00 a.m. on 2 January. Automatic, 5 seats, 4 doors, 1 large bag. The voucher arrives 72 h before pickup, so check spam. Bring a physical licence, your passport and a physical credit card in the driver's name.</div><a class="bk-link" href="https://www.economybookings.com/">Manage on EconomyBookings</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Lodging</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Casa Verde, La Barra, 4 nights</div><span class="bk-by">Airbnb, host Claudia</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">Romildo Risso, La Barra, Maldonado. Check in after 3:00 p.m. on 29 December, check out before 10:00 a.m. on 2 January. 4 guests, up to 6. Three bedrooms: a queen and two twin rooms. Two baths, garden, grill, washer, AC and free parking. Self check-in with a smart lock: the door code and wifi appear in the Airbnb app 48 h before. The La Barra bars are 29 min on foot, 4 min by car.</div><a class="bk-link" href="https://www.google.com/maps/search/?api=1&amp;query=-34.899132,-54.865143">Casa Verde on the map</a></div></div>
+<h3 id="bk-jan02">Sat 2 January<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk todo"><div class="bk-top"><span class="bk-kind">Arrange</span><span class="bk-status todo">To confirm</span></div><div class="bk-title">Car return at Carrasco, about 5:00 a.m.</div><span class="bk-by">Ask Localiza when the voucher arrives</span><div class="bk-ref blank">Reference</div><div class="bk-detail">The booking returns at 6:00 a.m., but the flight leaves at 7:20 a.m. Return it an hour early. Ask Localiza whether the desk is staffed at 5:00 a.m. and how the key drop works if it is not. Fill the tank the evening before.</div><a class="bk-link" href="https://www.google.com/maps/search/?api=1&amp;query=Carrasco+International+Airport">Carrasco airport</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Flight</span><span class="bk-status done">Confirmed</span></div><div class="bk-title">Montevideo to New York</div><span class="bk-by">Avianca</span><div class="bk-ref blank">Code in your confirmation email</div><div class="bk-detail">07:20 from Carrasco, 5 h 30 min at Bogota, JFK at 22:35 the same day. 17 h 15 min total. Flex fare. One personal item, one carry-on of 10 kg and one checked bag of 23 kg included. Seats 5A and 7D.</div><a class="bk-link" href="https://www.avianca.com/">Manage on Avianca</a></div></div>
+<h3 id="bk-before">Before you fly<a class="backcal" href="#calendar">Calendar</a></h3><div class="bklist"><div class="bk todo"><div class="bk-top"><span class="bk-kind">Form</span><span class="bk-status todo">To do</span></div><div class="bk-title">Bolivia pre-registration, SIGEMIG</div><span class="bk-by">Each person, before the 23rd</span><div class="bk-ref blank">Reference</div><div class="bk-detail">US citizens no longer need a Bolivian visa, but each person must pre-register online with Bolivian migration. It is free. Your passport must be valid for six months past entry. Send passport copies to Inspires Viagens if they ask.</div><a class="bk-link" href="https://www.migracion.gob.bo/">Bolivian migration</a></div><div class="bk todo"><div class="bk-top"><span class="bk-kind">Form</span><span class="bk-status todo">To do</span></div><div class="bk-title">Chile customs affidavit, Declaracion Jurada</div><span class="bk-by">Within 48 h of the 18th</span><div class="bk-ref blank">Reference</div><div class="bk-detail">Sworn customs and agriculture declaration. Free on the official DeclaraFacil portal. Third-party sites charge a fee for the same form. You declare again when you come back into Chile from Bolivia on the 26th.</div><a class="bk-link" href="https://www.aduana.cl/">Chile customs</a></div><div class="bk todo"><div class="bk-top"><span class="bk-kind">Licence</span><span class="bk-status todo">Optional</span></div><div class="bk-title">International Driving Permit</div><span class="bk-by">AAA, two passport photos</span><div class="bk-ref blank">Reference</div><div class="bk-detail">Not legally required for a short tourist stay in Chile or Uruguay, and Sixt and Localiza will rent to you on a US licence. Its only job is a police stop: Chilean police can ask for one, and it is a Spanish translation of your licence. AAA issues it the same day.</div><a class="bk-link" href="https://www.aaa.com/vacation/idpf.html">AAA permits</a></div><div class="bk done"><div class="bk-top"><span class="bk-kind">Equipment</span><span class="bk-status done">Active</span></div><div class="bk-title">Starlink Mini, Roam plan</div><span class="bk-by">Active</span><div class="bk-ref blank">Reference</div><div class="bk-detail">The plan is active and the map shows Bolivia as covered. Before you fly, check that Travel Registration and identity verification show as complete in the Starlink app, and turn snow melt off.</div><a class="bk-link" href="https://www.starlink.com/">Starlink account</a></div></div>
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Route detail</span><span class="sdesc">Four maps and a distance table.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Distances and times</h3>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Leg</th><th>Mode</th><th>Distance</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>New York to <a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+Moreno+Airport+Antofagasta">Antofagasta</a></td><td>Fly, 1 stop at Lima</td><td class="num">5,200 mi</td><td class="num">13 h 55 min</td></tr>
+        <tr><td>Antofagasta airport to <a href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+de+Atacama">San Pedro</a></td><td>Drive</td><td class="num">200 mi</td><td class="num">4 h 30 min</td></tr>
+        <tr><td>San Pedro to <a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Miscanti+Chile">Miscanti</a></td><td>Drive</td><td class="num">72 mi</td><td class="num">2 h 00 min</td></tr>
+        <tr><td>San Pedro to <a href="https://www.google.com/maps/search/?api=1&amp;query=El+Tatio+Geysers">El Tatio</a></td><td>Self-drive</td><td class="num">59 mi</td><td class="num">2 h 00 min</td></tr>
+        <tr><td>San Pedro to <a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+Toco+Chile">Cerro Toco</a> trailhead</td><td>Self-drive</td><td class="num">28 mi</td><td class="num">1 h 00 min</td></tr>
+        <tr><td>San Pedro to <a href="https://www.google.com/maps/search/?api=1&amp;query=Hito+Cajon+Bolivia">Hito Cajon</a>, the border</td><td>Tour minibus</td><td class="num">28 mi</td><td class="num">1 h 00 min</td></tr>
+        <tr><td>Hito Cajon to <a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Colorada+Bolivia">Laguna Colorada</a> to Villa Mar</td><td>Tour jeep, day 1</td><td class="num">105 mi</td><td class="num">All day</td></tr>
+        <tr><td>Villa Mar to <a href="https://www.google.com/maps/search/?api=1&amp;query=Puerto+Chuvica+Bolivia">Puerto Chuvica</a></td><td>Tour jeep, day 2</td><td class="num">125 mi</td><td class="num">All day</td></tr>
+        <tr><td><a href="https://www.google.com/maps/search/?api=1&amp;query=Isla+Incahuasi">Salar</a> to Uyuni to Villa Mar</td><td>Tour jeep, day 3</td><td class="num">215 mi</td><td class="num">5:00 a.m. to evening</td></tr>
+        <tr><td>Villa Mar to San Pedro</td><td>Tour jeep and minibus, day 4</td><td class="num">140 mi</td><td class="num">5:00 a.m. to about noon</td></tr>
+        <tr><td>San Pedro to <a href="https://www.google.com/maps/search/?api=1&amp;query=El+Loa+Airport+Calama">Calama airport</a></td><td>Drive, return the car</td><td class="num">62 mi</td><td class="num">1 h 30 min</td></tr>
+        <tr><td>Calama to <a href="https://www.google.com/maps/search/?api=1&amp;query=Santiago+Chile">Santiago</a></td><td>Fly, LA147</td><td class="num">760 mi</td><td class="num">2 h 05 min</td></tr>
+        <tr><td>Santiago airport to <a href="https://www.google.com/maps/search/?api=1&amp;query=Santa+Magdalena+116+Providencia+Santiago">Tempo Rent</a>, Providencia</td><td>Uber or hotel transfer</td><td class="num">14 mi</td><td class="num">25 min</td></tr>
+        <tr><td>Santiago to <a href="https://www.google.com/maps/search/?api=1&amp;query=Vina+del+Mar+Chile">Vina del Mar</a> through Casablanca</td><td>Guided tour</td><td class="num">78 mi</td><td class="num">1 h 30 min</td></tr>
+        <tr><td>Santiago to <a href="https://www.google.com/maps/search/?api=1&amp;query=Carrasco+International+Airport">Montevideo</a></td><td>Fly, LA406</td><td class="num">832 mi</td><td class="num">2 h 13 min</td></tr>
+        <tr><td>Carrasco airport to <a href="https://www.google.com/maps/search/?api=1&amp;query=-34.899132,-54.865143">Casa Verde</a>, La Barra</td><td>Drive, tolls</td><td class="num">75 mi</td><td class="num">1 h 46 min</td></tr>
+        <tr><td>The house to the <a href="https://www.google.com/maps/search/?api=1&amp;query=Capi+Bar+La+Barra">La Barra bars</a></td><td>Walk</td><td class="num">1.3 mi</td><td class="num">29 min</td></tr>
+        <tr><td>The house to the <a href="https://www.google.com/maps/search/?api=1&amp;query=Puerto+de+Punta+del+Este">Punta del Este port</a></td><td>Uber</td><td class="num">8 mi</td><td class="num">25 min</td></tr>
+        <tr><td>The house to <a href="https://www.google.com/maps/search/?api=1&amp;query=Jose+Ignacio+Uruguay">Jose Ignacio</a></td><td>Drive</td><td class="num">17 mi</td><td class="num">25 min</td></tr>
+        <tr><td>The house to Carrasco airport</td><td>Drive, 3:00 a.m.</td><td class="num">75 mi</td><td class="num">1 h 35 min</td></tr>
+        <tr><td>Montevideo to New York</td><td>Fly, 1 stop at Bogota</td><td class="num">5,400 mi</td><td class="num">17 h 15 min</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Bolivian distances are approximate. The jeep stops often, and the driver sets the pace.</p>
+
+    <h3>1. Atacama</h3>
+    <p class="caption">San Pedro is the base for four nights. The excursions go out from the town. The car comes in from Antofagasta and leaves from Calama.</p>
+    <div class="mapbox"><div id="m1" class="lmap"></div><div class="tilewarn">Satellite imagery is unavailable right now. Showing the street map.</div></div>
+    <p class="maplinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=San+Pedro+de+Atacama">San Pedro</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=El+Tatio+Geysers">El Tatio</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Miscanti+Chile">Miscanti</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+Toco+Chile">Cerro Toco</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Valle+de+la+Luna+San+Pedro+de+Atacama">Valle de la Luna</a></p>
+
+    <h3>2. Bolivia</h3>
+    <p class="caption">A loop of about 600 mi in four days. Day 1 climbs past the lagoons and geysers to Villa Mar. Day 2 goes north through the rock valleys to the salt flat. Day 3 crosses the salar and comes back south. Day 4 returns to San Pedro.</p>
+    <div class="mapbox"><div id="m2" class="lmap tall"></div><div class="tilewarn">Satellite imagery is unavailable right now. Showing the street map.</div></div>
+    <p class="maplinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Verde+Bolivia">Laguna Verde</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Sol+de+Manana+geysers+Bolivia">Sol de Manana</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Colorada+Bolivia">Laguna Colorada</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Italia+Perdida+Bolivia">Italia Perdida</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Isla+Incahuasi">Incahuasi</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Cementerio+de+Trenes+Uyuni">Train cemetery</a></p>
+
+    <h3>3. Santiago</h3>
+    <p class="caption">The area you need is a 2 mi strip from Lastarria to Barrio Italia. The Casablanca wineries and Vina del Mar are 1 h to 1 h 30 min west on Route 68, on the guided tour.</p>
+    <div class="mapbox"><div id="m3" class="lmap"></div><div class="tilewarn">Satellite imagery is unavailable right now. Showing the street map.</div></div>
+    <p class="maplinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Lastarria+Santiago">Lastarria</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Italia+Santiago">Barrio Italia</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Casablanca+Valley+Chile+wine">Casablanca Valley</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Vina+del+Mar+Chile">Vina del Mar</a></p>
+
+    <h3>4. Uruguay</h3>
+    <p class="caption">The car is at Carrasco airport. Casa Verde is 75 mi east in La Barra, a 29 min walk from the bars. Punta del Este is behind you to the west and Jose Ignacio is ahead to the east.</p>
+    <div class="mapbox"><div id="m4" class="lmap"></div><div class="tilewarn">Satellite imagery is unavailable right now. Showing the street map.</div></div>
+    <p class="maplinks"><a href="https://www.google.com/maps/search/?api=1&amp;query=-34.899132,-54.865143">Casa Verde</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=La+Barra+Maldonado+Uruguay">La Barra</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Punta+del+Este+Uruguay">Punta del Este</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Jose+Ignacio+Uruguay">Jose Ignacio</a> &middot; <a href="https://www.google.com/maps/search/?api=1&amp;query=Casapueblo+Punta+Ballena">Casapueblo</a></p>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Travel</span><span class="sdesc">Flights, entry, the Bolivia tour, the cars.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Flights</h3>
+    <div class="cards">
+      <div><div class="k">Two long legs</div><div class="v">Booked</div><div class="n">Antofagasta in, Montevideo out</div></div>
+      <div><div class="k">Two short hops</div><div class="v">Booked</div><div class="n">Calama to Santiago, Santiago to Montevideo</div></div>
+      <div><div class="k">Uruguay car</div><div class="v">Booked</div><div class="n">Localiza, Carrasco to Carrasco</div></div>
+    </div>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th>Date</th><th>Flight</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Fri 18 Dec</td>
+          <td><div class="r">JFK to Antofagasta</div><div class="m"><a href="https://www.latamairlines.com/">LATAM</a>, sold by <a href="https://www.delta.com/">Delta</a>. Depart 12:50 p.m., arrive 4:45 a.m. on the 19th.</div></td>
+          <td>13 h 55 min, one stop at Lima of 3 h 20 min. <b>Booked.</b> Chile entry is at Antofagasta, so immigration and the customs affidavit happen there.</td></tr>
+        <tr><td>Sat 26 Dec</td>
+          <td><div class="r">Calama to Santiago</div><div class="m"><a href="https://www.latamairlines.com/">LATAM</a> LA147. Depart 7:47 p.m., arrive 9:51 p.m.</div></td>
+          <td>2 h 05 min nonstop. <b>Booked.</b> The car is due back at Calama at 4:00 p.m., so there is slack if the tour runs late.</td></tr>
+        <tr><td>Tue 29 Dec</td>
+          <td><div class="r">Santiago to Montevideo</div><div class="m"><a href="https://www.latamairlines.com/">LATAM</a> LA406. Depart 8:40 a.m., arrive 10:53 a.m.</div></td>
+          <td>2 h 13 min nonstop. <b>Booked.</b> Leave the hotel by 6:15 a.m. Then collect the car and drive 75 mi east to Casa Verde.</td></tr>
+        <tr><td>Sat 2 Jan</td>
+          <td><div class="r">Montevideo to JFK</div><div class="m"><a href="https://www.avianca.com/">Avianca</a>. Depart 7:20 a.m., arrive 10:35 p.m. the same day.</div></td>
+          <td>17 h 15 min, one stop at Bogota of 5 h 30 min. <b>Booked</b>, Flex fare, one checked bag of 23 kg included.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>Check the bag allowance on the two LATAM tickets.</b> Basic fares include a carry-on only. Adding a checked bag online is cheaper than at the airport.</div>
+
+    <h3>Entry into Chile, Bolivia and Uruguay</h3>
+    <ul class="plain">
+      <li><div class="nm">No visa for any of the three<span class="tg">US passports</span></div><div class="wy">Chile and Uruguay admit US citizens visa-free for 90 days. Bolivia removed its visa for US citizens, but each person must complete the free online pre-registration with Bolivian migration first. Delta's "Destination Visa" field is the airline recording your entry document, not a requirement.</div></li>
+      <li><div class="nm">Passports valid six months past entry<span class="tg">Bolivia enforces this</span></div><div class="wy">Bolivia asks for six months of validity and proof of onward travel. The tour's return to Chile is the onward travel. Six months past 2 January is also the safe rule for the airlines.</div></li>
+      <li><div class="nm">Complete the Declaracion Jurada before you fly</div><div class="wy">A sworn customs and agriculture declaration covering food, plant material and currency above $10,000. It is free on the official DeclaraFacil portal. Third-party sites charge a fee for the same form. You declare again when you come back into Chile from Bolivia on the 26th.</div></li>
+      <li><div class="nm">Bring nothing organic back from Bolivia<span class="tg">bags are checked</span></div><div class="wy">Chilean agriculture inspectors open bags at San Pedro. Fruit, meat, cheese and coca leaves are confiscated, and an undeclared item can bring a fine. Coca tea and coca leaves are illegal in Chile.</div></li>
+      <li><div class="nm">Proof of onward travel is covered</div><div class="wy">Chile can ask for it on arrival. The Santiago to Montevideo ticket is it. Keep it on your phone at Antofagasta.</div></li>
+      <li><div class="nm">Keep the PDI tourist card with your passport<span class="tg">saves 19 percent</span></div><div class="wy">Foreign tourists who pay hotel bills in US dollars are exempt from Chile's 19 percent accommodation tax. Kimal is prepaid, so this now matters in Santiago.</div></li>
+    </ul>
+
+    <h3>The 4:45 a.m. arrival</h3>
+    <p>You land before dawn with three broken hours of sleep. Sixt releases the car at 8:00 a.m. and holds it until 9:00 a.m. Sunrise is about 6:45 a.m., so the whole drive happens in daylight.</p>
+    <ul class="plain">
+      <li><div class="nm">La Portada is 15 min from the terminal</div><div class="wy">The <a href="https://www.google.com/maps/search/?api=1&amp;query=La+Portada+Antofagasta">sea arch</a> is next to the airport. It is the only time you see the Pacific on this trip.</div></li>
+      <li><div class="nm">Four and a half hours to San Pedro</div><div class="wy">Route 25 between Antofagasta and Calama carries heavy mining trucks. Share the driving, do not push to overtake, and fill the tank at Calama. San Pedro has one fuel station and it is the most expensive.</div></li>
+      <li><div class="nm">The altitude gain is gentler this way<span class="tg">unplanned benefit</span></div><div class="wy">You climb from sea level to 7,900 ft across four and a half hours instead of stepping off a plane into it.</div></li>
+    </ul>
+
+    <h3>The Bolivia tour</h3>
+    <p>Four days in a shared jeep with a driver. Beds and all meals are included. The tour is booked through <a href="https://www.getyourguide.com/">GetYourGuide</a>, and <a href="https://www.google.com/search?q=Inspires+Viagens+Uyuni">Inspires Viagens</a> operates it. Message them through the GetYourGuide app.</p>
+    <ul class="plain">
+      <li><div class="nm">Ask Inspires Viagens two things this week</div><div class="wy">Whether the guide speaks English, since you booked in English but the listing says a Spanish-speaking driver. And whether park entries are included.</div></li>
+      <li><div class="nm">Bring cash<span class="tg">bolivianos or small US bills</span></div><div class="wy">The Eduardo Avaroa reserve charges 150 BOB at the gate, Incahuasi 30 BOB, and the hot springs and toilets a few BOB each. Hot showers at the refuges are extra. There are no cash machines until Uyuni on day 3. Change money on Caracoles before you leave.</div></li>
+      <li><div class="nm">Pack one small bag each</div><div class="wy">It rides on the jeep roof in dust. Keep the Starlink Mini and the power bank in your daypack inside the jeep. Warm layers for the evenings, a swimsuit for Polques, a headlamp, the power bank, 2 L of water, snacks, toilet paper and sunscreen. The refuges supply blankets. Ask whether Inspires rents sleeping bags.</div></li>
+      <li><div class="nm">The altitude is the hard part, not the walking<span class="tg">Toco helps</span></div><div class="wy">Every night is at 12,000 to 12,800 ft, against 7,900 ft in San Pedro. The three high days before it make that much easier. Headaches at Villa Mar on the first night are normal. Drink water, skip alcohol that night, and tell the driver early if it gets worse.</div></li>
+      <li><div class="nm">Expect a dry, white salar, not the mirror</div><div class="wy">The mirror needs standing rain water. December is early in the wet season, and this year's El Nino tends to keep the altiplano drier. A dry salar is better for Incahuasi and for the perspective photos.</div></li>
+      <li><div class="nm">The moon is full on 24 December</div><div class="wy">The salar sunrise is unaffected. The night sky will be bright, so the Milky Way will not show this week.</div></li>
+    </ul>
+
+    <h3>Car rental, Chile</h3>
+    <p><b>Booked.</b> Hyundai Tucson 4WD or similar, Sixt. Collect at <a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+Moreno+Airport+Antofagasta">Antofagasta airport</a> at 8:00 a.m. on 19 December. Return at <a href="https://www.google.com/maps/search/?api=1&amp;query=El+Loa+Airport+Calama">Calama airport</a> at 4:00 p.m. on 26 December. Automatic, 5 seats, 4 bags.</p>
+    <ul class="plain">
+      <li><div class="nm">The Amex cover needs the Sixt damage waiver declined</div><div class="wy">Amex Platinum covers damage and theft to $75,000 only when you decline the rental company's own waiver. Tires and liability are not covered. Basic third-party liability of CLP 12 million comes with the Sixt rental.</div></li>
+      <li><div class="nm">The car sits in San Pedro for four nights</div><div class="wy">It stays parked from the 23rd to the 26th while you are in Bolivia. Kimal's parking is the obvious place. You pay for those days because no one-way rental ends in San Pedro.</div></li>
+      <li><div class="nm">The 4WD earns its keep on two days</div><div class="wy">The roads to the lagoons are paved. The road to El Tatio and the track to Valle del Arcoiris are gravel, and the ground clearance helps there. Check the tires and the spare when you collect it.</div></li>
+      <li><div class="nm">Gravel is covered on public roads only</div><div class="wy">The Amex cover excludes any unpaved surface that is not a regularly maintained public road. Route B-245 to El Tatio is a public road, so it counts. The Cerro Toco access road does not. Tires are never covered, so drive the gravel slowly.</div></li>
+      <li><div class="nm">Test whether the 12 V socket stays live with the ignition off<span class="tg">for the Starlink</span></div><div class="wy">It varies car to car. If it dies with the key, charge the power bank while driving and run the dish off the bank when parked.</div></li>
+    </ul>
+
+    <h3>Car rental, Uruguay</h3>
+    <p><b>Booked.</b> Volkswagen Polo or similar, Localiza, through EconomyBookings. Collect at <a href="https://www.google.com/maps/search/?api=1&amp;query=Carrasco+International+Airport">Carrasco airport</a> on 29 December. Return there at 6:00 a.m. on 2 January. Automatic, 5 seats, 4 doors, 1 large bag. The voucher arrives by email 72 h before pickup.</p>
+    <ul class="plain">
+      <li><div class="nm">Keep the 1:30 p.m. pickup</div><div class="wy">LA406 lands at 10:53 a.m. With a 1:30 p.m. pickup and the 1 h 46 min drive, you reach Casa Verde about 3:20 p.m., just after check-in opens. An earlier pickup only means waiting outside the house.</div></li>
+      <li><div class="nm">The car is for the days. Uber is for the nights<span class="tg">zero tolerance</span></div><div class="wy">Uruguay's legal alcohol limit for drivers is zero. Use the car for Jose Ignacio, Casapueblo, the supermarket and the beaches. Leave it parked when you go out.</div></li>
+      <li><div class="nm">One large bag of space</div><div class="wy">A Polo takes four people with carry-ons and backpacks, just. Pack small.</div></li>
+      <li><div class="nm">Skip EconomyBookings' Full Coverage</div><div class="wy">It repays the excess after a claim. The Amex Platinum cover does the same for damage and theft, provided you decline Localiza's own waiver at the desk.</div></li>
+      <li><div class="nm">Parking is on the lot</div><div class="wy">Casa Verde has free parking on the property.</div></li>
+    </ul>
+
+    <h3>The 3:00 a.m. drive to Carrasco</h3>
+    <p>The 7:20 a.m. departure means being at the airport by 5:20 a.m. You drive yourselves, 75 mi from the house on an empty road.</p>
+    <ul class="plain">
+      <li><div class="nm">Return the car by 5:00 a.m., not 6:00 a.m.</div><div class="wy">The booking says 6:00 a.m. That leaves 80 min for the return, check-in, bag drop and security on an international flight. Leave the house at 3:00 a.m. and return the car early.</div></li>
+      <li><div class="nm">Confirm the desk is open</div><div class="wy">Ask Localiza when the voucher arrives whether someone is at the Carrasco desk at 5:00 a.m., and how the key drop works if not. Photograph the car and the fuel gauge when you leave it.</div></li>
+      <li><div class="nm">The driver sleeps and does not drink on the 1st</div><div class="wy">Early dinner, asleep by 9:00 p.m., up at 2:15 a.m. That gives five solid hours before the drive and a 17 h travel day. Fill the tank the evening before.</div></li>
+    </ul>
+
+    <h3>Ground transport</h3>
+    <ul class="plain">
+      <li><div class="nm">Antofagasta airport to San Pedro</div><div class="wy">200 mi, 4 h 30 min, inland through Calama. This is the longest drive of the trip and it lands on your most tired day.</div></li>
+      <li><div class="nm">San Pedro to Calama airport</div><div class="wy">62 mi, 1 h 30 min. The car is due at 4:00 p.m. on the 26th and the flight leaves at 7:47 p.m. Ask Kimal for a shower or a day room after the tour: you will be four days dusty. If the tour comes back late, call Sixt from San Pedro before you leave.</div></li>
+      <li><div class="nm">Santiago</div><div class="wy">The <a href="https://www.metro.cl/">metro</a> is fast and cheap. Use <a href="https://www.uber.com/">Uber</a> at night and from the airport on the 26th. For 6:15 a.m. on the 29th, four people with bags need an Uber XL or the hotel's 24-hour transfer: book it the day before. The wine tour picks you up at the hotel.</div></li>
+      <li><div class="nm">Uruguay</div><div class="wy">The Localiza car to and from Carrasco and for the days. <a href="https://www.uber.com/">Uber</a> at night.</div></li>
+    </ul>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Connectivity</span><span class="sdesc">Cellular, wi-fi, and the Starlink Mini.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Summary</h3>
+    <p>Cellular coverage is good in every Chilean and Uruguayan town where you sleep. The real gap is Bolivia: four days with almost no signal between San Pedro and Uyuni.</p>
+    <div class="scroll"><table class="tbl w">
+      <thead><tr><th>Location</th><th>Cellular</th><th>Wi-fi</th><th>Starlink useful?</th></tr></thead>
+      <tbody>
+        <tr><td>Antofagasta and Calama</td><td>Good 4G and 5G</td><td>Yes</td><td>No</td></tr>
+        <tr><td>San Pedro town</td><td>Good 4G</td><td>Yes, but slow</td><td>Optional. Sky view is perfect.</td></tr>
+        <tr><td>Lagoons, El Tatio, Cerro Toco</td><td>None</td><td>None</td><td>Only at the car on the lagoon day</td></tr>
+        <tr><td><b>Bolivia, days 1, 2 and 4</b></td><td>None</td><td>Rare and weak at the refuges</td><td><b>Yes, in the evenings</b></td></tr>
+        <tr><td>Uyuni town, day 3</td><td>4G</td><td>In cafes</td><td>No</td></tr>
+        <tr><td>Santiago</td><td>5G everywhere</td><td>Yes</td><td>No. Buildings block the sky.</td></tr>
+        <tr><td>Punta del Este</td><td>Good, but busy at New Year</td><td>Yes</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Cellular</h3>
+    <ul class="plain">
+      <li><div class="nm">The local networks</div><div class="wy">Chile: <a href="https://www.entel.cl/">Entel</a> has the best rural coverage, then <a href="https://www.movistar.cl/">Movistar</a>, <a href="https://www.clarochile.cl/">Claro</a> and <a href="https://www.wom.cl/">WOM</a>. Bolivia: Entel, Tigo and Viva, but only in towns. Uruguay: <a href="https://www.antel.com.uy/">Antel</a> is the state network and has the widest coverage.</div></li>
+      <li><div class="nm">Download offline maps</div><div class="wy">Save the Atacama, the Bolivian southwest and Punta del Este in <a href="https://www.google.com/maps">Google Maps</a> before you leave home. Tell people at home that you are offline from the 23rd to the 26th.</div></li>
+    </ul>
+
+    <h3>Starlink Mini. Bringing it</h3>
+    <p>The hardware is 11.75 x 10.2 x 1.45 in and weighs 3.37 lb with the kickstand and cable. It fits flat in the laptop section of a backpack.</p>
+
+    <h4>1. The plan. This changed in August 2026</h4>
+    <p>Starlink rewrote its international rules. Only <b>Roam Unlimited</b> supports travel outside your home country. The 50 GB, 100 GB and 300 GB plans no longer work internationally. Global Roam was withdrawn on 17 August 2026.</p>
+    <ul class="plain">
+      <li><div class="nm">You need Roam Unlimited</div><div class="wy">Confirm your plan before you go. A cheaper Roam tier will not work abroad.</div></li>
+      <li><div class="nm">You must complete Travel Registration</div><div class="wy">Starlink requires this for any use outside the registered home country. It also requires identity verification. Do both at home, not at the airport.</div></li>
+      <li><div class="nm">The limit is 30 days abroad at a time</div><div class="wy">Your trip is 16 days, so this is not a problem.</div></li>
+      <li><div class="nm">Bolivia is covered<span class="tg">checked 27 Nov</span></div><div class="wy">The <a href="https://www.starlink.com/map">Starlink map</a> shows Bolivia, including the Uyuni area, as available. Chile and Uruguay are covered too.</div></li>
+    </ul>
+
+    <h4>2. Power</h4>
+    <p>The dish averages 20 to 40 W and idles at 15 W. It needs a USB-C Power Delivery source rated at 100 W (20 V, 5 A). It will not start on a source of 65 W or less, so a phone charger will not work.</p>
+    <ul class="plain">
+      <li><div class="nm">The power bank: <a href="https://www.anker.com/products/a110a-anker-prime-26k-300w-power-bank">Anker Prime 26K, 300W</a><span class="tg">model A110A</span></div><div class="wy">It is 99.75 Wh, so it is under the 100 Wh airline limit and needs no approval. Each USB-C port gives up to 140 W, more than the 100 W the dish needs. A full charge runs the dish for about 2 to 3.5 hours. That is one evening.</div></li>
+      <li><div class="nm">The cable: Starlink Mini USB-C cable<span class="tg">sold separately</span></div><div class="wy">The cable in the Mini kit does not connect to a power bank. Starlink sells a 5 m USB-C cable for this in its shop. A third-party USB-C to DC cable also works if it is rated 100 W at 20 V.</div></li>
+      <li><div class="nm">In Bolivia</div><div class="wy">The refuges run a generator for a few hours each evening, and every guest wants a socket. If you get one, the supplied power brick works on it. The power bank lets you set up anywhere. The jeep is a Land Cruiser shared with other travellers, and its 12 V socket, if it works, belongs to the driver. On day 1, ask him if you can charge the power bank from it with the car charger during the long drives.</div></li>
+      <li><div class="nm">In the car: a 100 W USB-C PD car charger</div><div class="wy">Plug it into the 12 V socket. This skips the inverter and avoids a 15 to 20 percent conversion loss. Use the drives to recharge the power bank.</div></li>
+      <li><div class="nm">In a hotel: the supplied power brick</div><div class="wy">It accepts 100 to 240 V, so it works on 220 V with only a plug adapter.</div></li>
+      <li><div class="nm">Turn the snow melt setting off</div><div class="wy">It defaults to automatic and draws 55 to 65 W when it triggers. Freezing altiplano nights will start it and empty the power bank.</div></li>
+    </ul>
+
+    <h4>3. Customs and transport</h4>
+    <ul class="plain">
+      <li><div class="nm">Carry it in the cabin</div><div class="wy">Do not check it: the dish is fragile. LATAM allows at most two power banks of up to 100 Wh each per person, in the bag under the seat in front of you, not in the overhead bin. Do not use or charge a power bank during the flight.</div></li>
+      <li><div class="nm">Declare it as personal equipment</div><div class="wy">Carry the receipt. You cross several borders with it, and Bolivian customs at Hito Cajon may ask.</div></li>
+    </ul>
+    <div class="note"><b>You are bringing it.</b> Bolivia is where it earns its weight: four days with no signal, and it works there. Set it up in the evenings at the refuges on the power bank. Everywhere you sleep outside Bolivia, your phones work.</div>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Weather and packing</span><span class="sdesc">15 &deg;F to 90 &deg;F in one bag.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Weather by leg</h3>
+    <p class="caption">Day-by-day forecasts do not reach 18 December yet. These ranges combine normal December weather, this week's readings and the official seasonal outlooks issued in early December.</p>
+    <div class="scroll"><table class="tbl w">
+      <thead><tr><th>Place</th><th>Day</th><th>Night</th><th>Outlook</th></tr></thead>
+      <tbody>
+        <tr><td>San Pedro</td><td class="num">76 to 82 &deg;F</td><td class="num">40 to 45 &deg;F</td><td>Dry. About 76 / 43 &deg;F this week. Chile's weather service expects highs above normal in the north.</td></tr>
+        <tr><td><b>El Tatio at dawn</b></td><td class="num">&mdash;</td><td class="num">15 to 25 &deg;F</td><td>The coldest point of the trip. 14,173 ft.</td></tr>
+        <tr><td>Bolivian lagoons</td><td class="num">50 to 60 &deg;F</td><td class="num">15 to 30 &deg;F</td><td>Strong wind every afternoon. Drier than normal expected, which keeps the tracks open.</td></tr>
+        <tr><td>Salar de Uyuni</td><td class="num">60 to 65 &deg;F</td><td class="num">25 to 35 &deg;F</td><td>Dry and white, so no mirror. Severe glare. Sunrise is cold.</td></tr>
+        <tr><td>Santiago</td><td class="num">80 to 88 &deg;F</td><td class="num">55 to 60 &deg;F</td><td>Forecast slightly cooler and wetter than a normal summer. Summer rain is still rare, but one shower is possible.</td></tr>
+        <tr><td>Punta del Este</td><td class="num">77 to 84 &deg;F</td><td class="num">63 to 68 &deg;F</td><td>Humid, with an Atlantic breeze. El Nino summers bring more storms to Uruguay, so expect one stormy day. Sea about 68 &deg;F.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>The big driver this summer is El Nino.</b> It is one of the strongest on record and is forecast to peak in December and January. For this route that means a drier altiplano, a hotter north, a damper Santiago and a stormier Uruguay than usual. Check the 10-day forecasts from about 8 December for the desert and from about 16 December for Santiago and Punta.</div>
+
+    <h3>Can it fit in a carry-on and a backpack?</h3>
+    <p>Yes. Four things make it work.</p>
+    <ul class="plain">
+      <li><div class="nm">Use merino wool, not cotton</div><div class="wy">Merino is warm for its weight, it does not hold odor, and it dries overnight in a sink. Two merino tops replace five cotton ones.</div></li>
+      <li><div class="nm">Leave the main bag at Kimal for Bolivia</div><div class="wy">Take a daypack or a small duffel for four days. Everything else waits in San Pedro.</div></li>
+      <li><div class="nm">Do laundry in Santiago</div><div class="wy">You arrive straight from four dusty days in Bolivia. Chilean lavanderias do same-day service and cost very little. Pack for eight days, not sixteen.</div></li>
+      <li><div class="nm">Buy sunscreen in Chile</div><div class="wy">You need a lot of it, and carry-on rules cap liquids at 3.4 oz. Buy a large bottle of SPF 50 at a pharmacy in Calama or San Pedro on day one.</div></li>
+    </ul>
+    <div class="note"><b>The one baggage trap.</b> Your New York to Antofagasta ticket carries a full international allowance. Check the two LATAM tickets: basic fares include a carry-on only. A checked bag costs extra, and it is cheaper online than at the airport.</div>
+
+    <h3>What to bring</h3>
+    <h4>Cold layer. For El Tatio, Toco and Bolivia</h4>
+    <ul class="pack">
+      <li><b>Packable down jacket</b> <span>&mdash; worn five or six times</span></li>
+      <li><b>Merino long-sleeve base top</b></li>
+      <li><b>Merino base layer bottoms</b> <span>&mdash; also to sleep in at Villa Mar</span></li>
+      <li><b>Warm hat and proper gloves</b> <span>&mdash; El Tatio and Cerro Toco</span></li>
+      <li><b>Light rain and wind shell</b> <span>&mdash; altiplano wind, a Santiago or Punta storm</span></li>
+      <li><b>Buff or neck gaiter</b> <span>&mdash; cold, dust and sun</span></li>
+      <li><b>Warm socks</b> <span>&mdash; the refuges have cold floors</span></li>
+    </ul>
+    <h4>Sun and desert. This is not optional</h4>
+    <ul class="pack">
+      <li><b>Sunglasses, category 3 or 4</b> <span>&mdash; salar glare</span></li>
+      <li><b>Sun hat with a brim</b></li>
+      <li><b>SPF 50 sunscreen</b> <span>&mdash; buy in Chile</span></li>
+      <li><b>SPF lip balm</b> <span>&mdash; lips crack in dry air</span></li>
+      <li><b>Long-sleeve sun shirt</b></li>
+      <li><b>Water bottle, 1 L</b> <span>&mdash; plus 2 L for the jeep</span></li>
+      <li><b>Electrolyte tablets</b> <span>&mdash; altitude and heat</span></li>
+      <li><b>Headlamp</b> <span>&mdash; 4:30 a.m. starts and refuge nights</span></li>
+    </ul>
+    <h4>Bolivia only</h4>
+    <ul class="pack">
+      <li><b>Small bag for four days</b></li>
+      <li><b>Cash in bolivianos</b> <span>&mdash; park fees, showers, snacks</span></li>
+      <li><b>Toilet paper and wipes</b></li>
+      <li><b>Snacks</b> <span>&mdash; meals are simple</span></li>
+      <li><b>Swimsuit</b> <span>&mdash; Polques hot springs</span></li>
+      <li><b>Something to share on the 24th</b></li>
+    </ul>
+    <h4>Beach and day</h4>
+    <ul class="pack">
+      <li><b>2 pairs of swim shorts</b> <span>&mdash; also work as shorts</span></li>
+      <li><b>4 or 5 t-shirts</b> <span>&mdash; merino or synthetic</span></li>
+      <li><b>1 pair of walking trousers</b></li>
+      <li><b>Quick-dry towel</b></li>
+      <li><b>Sandals or flip-flops</b></li>
+      <li><b>Trail shoes with real grip</b> <span>&mdash; Toco is loose scree</span></li>
+      <li><b>Dry bag or zip bags</b> <span>&mdash; brine and dust</span></li>
+    </ul>
+    <h4>Going out. Santiago and Punta del Este</h4>
+    <ul class="pack">
+      <li><b>Dark jeans or smart trousers</b></li>
+      <li><b>2 going-out shirts</b> <span>&mdash; linen for Punta heat</span></li>
+      <li><b>Clean dark sneakers or loafers</b> <span>&mdash; no flip-flops in clubs</span></li>
+      <li><b>1 light jacket or overshirt</b> <span>&mdash; Santiago nights drop to 57 &deg;F</span></li>
+    </ul>
+    <h4>Electronics</h4>
+    <ul class="pack">
+      <li><b>Plug adapter</b> <span>&mdash; 220 V. Type C works in all three countries</span></li>
+      <li><b>Anker Prime power bank, 26K 300W</b> <span>&mdash; 99.75 Wh, cabin only</span></li>
+      <li><b>Starlink Mini USB-C cable</b> <span>&mdash; sold separately</span></li>
+      <li><b>100 W USB-C PD car charger</b> <span>&mdash; recharge on the drives</span></li>
+      <li><b>Starlink Mini and cable</b> <span>&mdash; the only internet in Bolivia</span></li>
+      <li><b>Phone, charger, cables</b></li>
+    </ul>
+    <h4>Health</h4>
+    <ul class="pack">
+      <li><b>Altitude medication</b> <span>&mdash; ask your doctor</span></li>
+      <li><b>Ibuprofen and basic first aid</b></li>
+      <li><b>Rehydration salts</b></li>
+      <li><b>Hand cream</b> <span>&mdash; the desert air is harsh</span></li>
+    </ul>
+    <div class="note"><b>Leave out:</b> a heavy winter coat, hiking boots, a second pair of jeans, a travel hair dryer, and more than one book.</div>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">What to do</span><span class="sdesc">Daytime. Desert and Bolivia first.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Atacama</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Valle+de+la+Luna+San+Pedro+de+Atacama">Valle de la Luna</a><span class="tg">19 Dec &middot; 2 to 3 h walk</span></div><div class="wy">The best walk in the area if you do the valley floor circuit rather than hopping between viewpoints: Duna Mayor, the Tres Marias formations, the Cordillera de la Sal ridgeline. At 8,200 ft it asks nothing of you on arrival day. Finish at the <a href="https://www.google.com/maps/search/?api=1&amp;query=Piedra+del+Coyote+Atacama">Piedra del Coyote</a> for sunset. Book the entry online the day before.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Miscanti+Chile">Altiplanic lagoons</a><span class="tg">20 Dec &middot; full day &middot; self-drive</span></div><div class="wy"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Chaxa">Laguna Chaxa</a> has flamingos on the <a href="https://www.google.com/maps/search/?api=1&amp;query=Salar+de+Atacama">salt flat</a>. Miscanti and Miniques are at 13,780 ft. <a href="https://www.google.com/maps/search/?api=1&amp;query=Piedras+Rojas+Atacama">Piedras Rojas</a> has red mineral rock. The road is paved to Socaire. This day also prepares your body for what follows.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Tatio+Geysers">El Tatio geysers</a><span class="tg">21 Dec &middot; self-drive &middot; 14,173 ft &middot; 15,000 CLP cash</span></div><div class="wy">The air is below freezing at sunrise. Steam is visible only in cold air, which is the reason for the early start. Route B-245 is a public road, partly gravel, and you drive it in the dark. Leave at 4:30 a.m. with the tour vans and follow their lights. Fill the tank the day before. The person who feels best at altitude drives. Bring breakfast and a thermos. On the way back, stop at the Putana wetlands and Machuca village.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Cejar+Atacama">Laguna Cejar</a> and Tebinquiche<span class="tg">21 Dec &middot; late afternoon</span></div><div class="wy">The salt content is high enough to float in. Watch the sunset over the salt flat. Keep electronics in a sealed bag. The brine damages them.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+Toco+Chile">Cerro Toco</a><span class="tg">22 Dec &middot; 18,386 ft &middot; self-drive</span></div><div class="wy">A 5,604 m volcano. Two to three hours return from a trailhead at roughly 17,000 ft, on scree, with no scrambling. The altitude is the whole difficulty: oxygen is about half what it is at sea level. It only works because the 20th and 21st put you at 13,780 and 14,173 ft first. Take Route 27 toward Paso Jama, then the old sulfur mine road to the trailhead at about -22.9586, -67.7845. The mine road has signs for authorized staff and a barrier. People drive past them, but if someone turns you back, go. The Amex cover does not apply on that road. Tell Kimal where you are going and when you expect to be back. Carry 2 L of water each and all your warm layers. Anyone with a bad headache, confusion or unsteady feet goes down at once.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Valle+del+Arcoiris+Atacama">Valle del Arcoiris</a><span class="tg">optional &middot; 1 h 15 min out</span></div><div class="wy">Red, green and white mineral hills with few visitors. Gravel for the last stretch, which the 4WD handles. A good use of the afternoon on the 20th if the lagoons finish early.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Pukara+de+Quitor+San+Pedro+de+Atacama">Pukara de Quitor</a><span class="tg">30 min climb</span></div><div class="wy">A short steep walk to a 12th-century fortress above the oasis, 2 mi from town. Good filler for a late afternoon.</div></li>
+      <li><div class="nm">Stargazing<span class="tg">skip the paid tour</span></div><div class="wy">The moon is 72 percent full on 19 December and full on the 24th. Every night of the desert and Bolivia legs has a bright moon, so the Milky Way will not show. Many operators cancel astronomy tours near a full moon.</div></li>
+    </ul>
+
+    <h3>Bolivia</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Verde+Bolivia">Laguna Blanca and Laguna Verde</a><span class="tg">day 1</span></div><div class="wy">Two lakes under the Licancabur volcano. The green comes from minerals and shows best when the wind moves the water.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Termas+de+Polques">Polques hot springs</a><span class="tg">day 1 &middot; bring a swimsuit</span></div><div class="wy">A natural pool at about 95 &deg;F beside a salt lake at 14,000 ft. Getting out into the wind is the hard part.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Sol+de+Manana+geysers+Bolivia">Sol de Manana geysers</a><span class="tg">day 1 &middot; about 16,000 ft</span></div><div class="wy">Boiling mud pits and steam vents with no fences. Stay on the hard ground the driver shows you. The highest point of the tour.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Laguna+Colorada+Bolivia">Laguna Colorada</a><span class="tg">day 1 &middot; flamingos</span></div><div class="wy">A shallow red lake, coloured by algae, with thousands of flamingos. The colour is strongest in the afternoon.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Italia+Perdida+Bolivia">Italia Perdida</a> and <a href="https://www.google.com/maps/search/?api=1&amp;query=Canon+Anaconda+Bolivia">Anaconda Canyon</a><span class="tg">day 2</span></div><div class="wy">Wind-cut rock towers, the Vinto and Catal lagoons, cave paintings at Tomas Lakha, and a walk along the canyon rim above the river. Fewer jeeps here than on the main route.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Salar+de+Uyuni">Salar de Uyuni at sunrise</a><span class="tg">day 3 &middot; 5:00 a.m.</span></div><div class="wy">The largest salt flat in the world, 4,000 sq mi of white. Cold before the sun is up, then bright enough to need category 4 sunglasses.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Isla+Incahuasi">Incahuasi island</a><span class="tg">day 3 &middot; 30 BOB</span></div><div class="wy">A rock island in the salar covered with giant cactus, some over 30 ft tall. A short steep trail to the top.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Cementerio+de+Trenes+Uyuni">Colchani and the train cemetery</a><span class="tg">day 3</span></div><div class="wy">Salt workshops at Colchani, then rusted 1900s locomotives outside Uyuni. Uyuni has cash machines and phone signal.</div></li>
+    </ul>
+
+    <h3>Santiago, daytime</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Cerro+San+Cristobal+Santiago">Cerro San Cristobal</a><span class="tg">27 Dec &middot; morning</span></div><div class="wy">Take the funicular to the top for the city with the Andes behind it. Go early, before the air becomes hazy.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=La+Vega+Central+Santiago">La Vega Central</a><span class="tg">lunch</span></div><div class="wy">The real market. Do not go to <a href="https://www.google.com/maps/search/?api=1&amp;query=Mercado+Central+Santiago">Mercado Central</a> next to it. It has worse food at three times the price.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Italia+Santiago">Barrio Italia</a><span class="tg">27 Dec &middot; Sunday</span></div><div class="wy">Design shops, courtyards and long lunches. <a href="https://www.google.com/maps/search/?api=1&amp;query=Museo+de+la+Memoria+Santiago">Museo de la Memoria</a> is the serious alternative.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Casablanca+Valley+Chile+wine">Casablanca Valley</a> and <a href="https://www.google.com/maps/search/?api=1&amp;query=Vina+del+Mar+Chile">Vina del Mar</a><span class="tg">28 Dec &middot; guided tour &middot; 1 h 30 min</span></div><div class="wy">Winery tastings on Route 68, then the beach and seafront of Vina del Mar. The guide drives, so everyone can taste. <a href="https://www.google.com/maps/search/?api=1&amp;query=Valparaiso+Chile">Valparaiso</a>, with its hills, funiculars and street art, is 15 min past Vina. Ask the tour to add it.</div></li>
+    </ul>
+
+    <h3>Uruguay, daytime</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Jose+Ignacio+Uruguay">Jose Ignacio</a><span class="tg">lunch &middot; 17 mi from the house</span></div><div class="wy">A small quiet village. A long lunch at a beach parador here is one of the best meals of the trip.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Playa+Brava+Punta+del+Este">Playa Brava</a> and <a href="https://www.google.com/maps/search/?api=1&amp;query=Playa+Mansa+Punta+del+Este">Playa Mansa</a></div><div class="wy">Brava faces the Atlantic and the water is rough. The hand sculpture is there. Mansa faces the river, is calm, and has the sunsets.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Casapueblo+Punta+Ballena">Casapueblo</a><span class="tg">sunset</span></div><div class="wy">A white cliff building by the artist Paez Vilaro at Punta Ballena. There is a sunset ceremony each evening.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bikini+Beach+Manantiales+Uruguay">Manantiales</a><span class="tg">just past La Barra</span></div><div class="wy">The surf beach and its beach clubs. Music from midday into the evening.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Isla+de+Lobos+Punta+del+Este">Isla de Lobos</a><span class="tg">boat trip</span></div><div class="wy">A sea lion colony offshore. Boats leave from the Punta del Este port.</div></li>
+    </ul>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Going out</span><span class="sdesc">Nightlife. The second half of the trip.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>The shape of the trip</h3>
+    <p>The first eight days are for nature: four in the Atacama and four in Bolivia. Desert nights are short because the tours start before dawn, and the Bolivian refuges have no nightlife at all. The last seven days are for going out. You get one Saturday in Santiago and three big nights in Punta del Este.</p>
+
+    <h3>San Pedro de Atacama. Low key</h3>
+    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Caracoles+San+Pedro+de+Atacama">Caracoles street</a> has the bars and they are pleasant, but this is not a party town. Bars close near 1:00 a.m. because everybody has a tour at dawn.</p>
+
+    <h3>Santiago. Saturday 26 December is the one night</h3>
+    <p>You start that day at 5:00 a.m. in Bolivia and land in Santiago at 9:51 p.m. That still works, because nothing in Santiago starts before 10:00 p.m. If the group is finished, make Sunday the bar night and accept that there is no second Saturday. Monday is an early night: the flight on the 29th leaves at 8:40 a.m.</p>
+    <h4>The timetable</h4>
+    <ul class="plain">
+      <li><div class="nm">11:00 p.m. Dinner</div><div class="wy">Chileans eat late. A restaurant at 8:00 p.m. will be empty. Book somewhere in Lastarria that takes a late table, or eat at the Calama airport and go straight out.</div></li>
+      <li><div class="nm">Midnight. Bars fill</div><div class="wy">Start in <a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Lastarria+Santiago">Lastarria</a> or <a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Bellas+Artes+Santiago">Bellas Artes</a> for cocktails.</div></li>
+      <li><div class="nm">2:00 a.m. Clubs open properly</div><div class="wy">Move to <a href="https://www.google.com/maps/search/?api=1&amp;query=Barrio+Bellavista+Santiago">Bellavista</a>. Clubs run until 5:00 or 6:00 a.m.</div></li>
+    </ul>
+    <h4>The areas</h4>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Pio+Nono+Bellavista+Santiago">Pio Nono street</a><span class="tg">loud and cheap</span></div><div class="wy">The student strip in Bellavista. Very busy, very cheap, chaotic. Keep your phone in a front pocket.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Constitucion+Bellavista+Santiago">Constitucion street</a><span class="tg">better bars</span></div><div class="wy">One block from Pio Nono. Older crowd, better music, better drinks. Start here instead.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=nightclubs+Bellavista+Santiago">Bellavista clubs</a><span class="tg">the main option</span></div><div class="wy">Several long-established clubs sit in this area. Check current listings, because venues change often.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=electronic+music+club+Santiago+Chile">Electronic music</a><span class="tg">for techno</span></div><div class="wy">Santiago has a strong electronic scene with venues in Providencia and Barrio Franklin.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=rooftop+bar+Santiago+Chile">Rooftop bars</a><span class="tg">Sunday evening</span></div><div class="wy">Several hotels in Lastarria have roof bars with Andes views. Good for the first drink at sunset on the 27th.</div></li>
+    </ul>
+    <div class="note">Take an <a href="https://www.uber.com/">Uber</a> home. It is cheap and it removes the walk across Bellavista at 5:00 a.m.</div>
+
+    <h3>Punta del Este. The main event</h3>
+    <h4>The timetable</h4>
+    <ul class="plain">
+      <li><div class="nm">11:00 p.m. Dinner</div><div class="wy">Restaurants do not fill before this. Book a table at New Year.</div></li>
+      <li><div class="nm">1:00 to 2:00 a.m. The previa</div><div class="wy">Drinks at a bar or where you are staying. Nobody goes to a club yet.</div></li>
+      <li><div class="nm">3:00 a.m. Clubs open properly</div><div class="wy">They run until 7:00 or 8:00 a.m.</div></li>
+    </ul>
+    <h4>The areas</h4>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=La+Barra+Maldonado+nightlife">La Barra</a><span class="tg">the main strip &middot; 29 min walk</span></div><div class="wy">Most of the bars and clubs, 1.3 mi from the house. Younger crowd, beach clothes acceptable.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bikini+Beach+Manantiales+Uruguay">Manantiales</a><span class="tg">daytime</span></div><div class="wy">Beach clubs with music and food that run from midday into the evening.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Puerto+de+Punta+del+Este">The port</a><span class="tg">on the peninsula</span></div><div class="wy">Bars and restaurants along the waterfront on the peninsula. The traditional first stop of the night, and the place for the midnight fireworks.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Punta+Ballena+nightclub+Uruguay">Punta Ballena</a><span class="tg">the big clubs</span></div><div class="wy">The largest and most famous clubs of the region are on this hill, just west of Punta del Este. Cover charges are high in high season.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Conrad+Punta+del+Este">Conrad casino</a><span class="tg">for New Year</span></div><div class="wy">The largest hotel on the peninsula runs a big New Year event. Beach clubs run competing parties.</div></li>
+    </ul>
+    <h4>Practical rules</h4>
+    <ul class="plain">
+      <li><div class="nm">Clothes</div><div class="wy">La Barra accepts beach clothes. The peninsula clubs and the casino do not. Bring one pair of clean dark shoes and one collared shirt.</div></li>
+      <li><div class="nm">Carry cash as well as a card</div><div class="wy">Many doors charge a cover between 28 December and 5 January.</div></li>
+      <li><div class="nm">Rides home</div><div class="wy">Most nights end with a ride. Leave the rental car parked, because Uruguay's alcohol limit for drivers is zero. Uber works, but at 5:00 a.m. on New Year's Day cars are scarce and surge pricing is at its highest. Book a driver for that night in advance.</div></li>
+      <li><div class="nm">31 December</div><div class="wy">Fireworks start over the port at midnight. Many venues sell tickets in advance, so buy them in the week before.</div></li>
+    </ul>
+    <div class="note"><b>Check current listings before you go.</b> Venues in both cities open and close often, and the summer schedule in Punta del Este is set late.</div>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Lodging</span><span class="sdesc">All four stays are booked.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <div class="note"><b>All four stays are booked.</b> Kimal, the Bolivia refuges, Tempo Rent and Casa Verde.</div>
+
+    <h3>San Pedro de Atacama. 4 nights. Booked</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Hotel+Kimal+San+Pedro+de+Atacama">Hotel Kimal</a><span class="tg">Amex Travel</span></div><div class="wy">Family Room, four nights, paid, nothing due at the property. Domingo Atienza 452 at the corner of Caracoles, three minutes from the plaza and on every tour pickup route. Check in 19 December, check out 23 December. Hotel confirmation 9105379736025.</div></li>
+      <li><div class="nm">Three things to ask the hotel</div><div class="wy">That the reservation lists three adults, since extra-person charges are billed at checkout. That they will store your main bags and keep the car in their parking from the 23rd to the 26th while you are in Bolivia. And early check-in on the 19th, since you arrive around 1:00 p.m. after a red-eye.</div></li>
+    </ul>
+
+    <h3>Bolivia. 3 nights. In the tour</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Villa+Mar+Nor+Lipez+Bolivia">Villa Mar refuge</a><span class="tg">23 and 25 December</span></div><div class="wy">About 12,800 ft. Simple rooms, often shared, with heavy blankets. Electricity for a few hours in the evening. Hot water is not certain.</div></li>
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=Puerto+Chuvica+Bolivia">Salt hostel at Puerto Chuvica</a><span class="tg">24 December</span></div><div class="wy">On the edge of the salar at about 12,000 ft. Walls, tables and bed bases are blocks of salt. Warmer and better than the refuges. Ask Inspires Viagens whether a private room can be added for the group.</div></li>
+    </ul>
+
+    <h3>Santiago. 3 nights. Booked</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.temporent.cl/">Hotel Tempo Rent</a><span class="tg">Hotel website</span></div><div class="wy">Booked on the hotel website. A two-bedroom penthouse in an apartment hotel in Providencia, bed and breakfast, 24-hour desk. Paid at the hotel. Free cancellation until 11:59 p.m. on 24 December, Chile time. At check-in they hold one night, about $194, on a card or in cash. Breakfast buffet 7:30 to 10:30 a.m. Laundry 9:00 to 11:00 a.m. Phone and WhatsApp +56 2 2519 4000.</div></li>
+      <li><div class="nm">Where it is<span class="tg">2.2 mi to Lastarria</span></div><div class="wy">Santa Magdalena 116, 2 min on foot to Los Leones metro, in a safe area with plenty of restaurants on the side streets of Avenida Providencia. Lastarria and Bellavista are 10 to 15 min by Uber. The metro is four stops on Line 1 but stops around 11:00 p.m., so take a ride home each night.</div></li>
+      <li><div class="nm">Skip the 19 percent IVA</div><div class="wy">The confirmation says IVA is paid at the hotel. Foreign tourists who pay in US dollars and show the passport and PDI tourist card are exempt, so ask for the exemption at check-in.</div></li>
+      <li><div class="nm">Tell them you arrive late and leave early</div><div class="wy">LA147 lands at 9:51 p.m., so check-in is about 11:00 p.m. on Saturday the 26th. You leave at 6:15 a.m. on the 29th for the 8:40 a.m. flight, before breakfast opens. The hotel runs a 24-hour airport transfer. Do the online check-in for all four before you arrive.</div></li>
+    </ul>
+
+    <h3>Punta del Este. 4 nights, New Year. Booked</h3>
+    <ul class="plain">
+      <li><div class="nm"><a href="https://www.google.com/maps/search/?api=1&amp;query=-34.899132,-54.865143">Casa Verde</a><span class="tg">Airbnb</span></div><div class="wy">Romildo Risso, La Barra, Maldonado. Host Claudia. Check in after 3:00 p.m. on 29 December, check out before 10:00 a.m. on 2 January. 4 guests, up to 6. Three bedrooms: a queen and two twin rooms. Two baths, AC, garden, grill, washer and free parking for the Localiza car.</div></li>
+      <li><div class="nm">Getting in</div><div class="wy">Self check-in with a smart lock. The door code and the wifi details appear in the Airbnb app 48 h before check-in. You arrive about 3:20 p.m. with the 1:30 p.m. car pickup.</div></li>
+      <li><div class="nm">Where it is<span class="tg">29 min to the bars</span></div><div class="wy">A quiet residential street on the north side of La Barra. The main bar cluster around Capi Bar and Mar de Fondo is 1.3 mi on foot, 4 min by car. The beach is a short drive, not a walk.</div></li>
+      <li><div class="nm">Known issues from reviews</div><div class="wy">One recent guest had a broken kitchen and a smell from the well. Test the kitchen and the water on arrival, and message Claudia straight away if something is wrong. Reviews say she responds fast.</div></li>
+    </ul>
+
+    <h3>Montevideo. Not needed</h3>
+    <ul class="plain">
+      <li><div class="nm">The 3:00 a.m. drive removes this booking<span class="tg">saves a night</span></div><div class="wy">You stay at Casa Verde through New Year's Day and drive straight to the airport overnight.</div></li>
+    </ul>
+
+  </div>
+</details>
+<details class="sec">
+  <summary><span class="stitle">Decisions and booking order</span><span class="sdesc">Three steps left.</span><span class="chev"></span></summary>
+  <div class="sbody">
+    <h3>Booking order</h3>
+    <ol class="pri">
+      <li><b>Kimal: three adults, bag storage and parking during the tour, and a shower on the 26th.</b> One email.</li>
+      <li><b>Book the wine and Vina del Mar tour for Monday 28 December.</b> Private, for four, with pickup at Tempo Rent.</li>
+      <li><b>Bolivian pre-registration and the Chile customs form.</b> Both before you fly. A driving permit is optional.</li>
+    </ol>
+
+  </div>
+</details>
+</main>
+<footer class="wrap">
+  Elevations, distances, temperatures and drive times are approximate. Bolivian distances especially.
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const P={
+  anfap:[-23.4445,-70.4451], baq:[-23.3350,-69.8500], sierra:[-22.8900,-69.3200],
+  calama:[-22.4560,-68.9240], cjc:[-22.4983,-68.9036], sp:[-22.9102,-68.1984],
+  tatio:[-22.3348,-68.0130], chaxa:[-23.2861,-68.1442], misc:[-23.7333,-67.7833],
+  luna:[-22.9167,-68.2833], cejar:[-23.0700,-68.2000], arco:[-22.8300,-68.0500],
+  toco:[-22.9500,-67.7750], port:[-23.5050,-70.4300],
+  cajon:[-22.8900,-67.7800], lblanca:[-22.8000,-67.7800], lverde:[-22.7900,-67.8200],
+  dali:[-22.6200,-67.7000], polques:[-22.5400,-67.6500], sol:[-22.4330,-67.7580],
+  colorada:[-22.2000,-67.7800], villamar:[-21.7500,-67.4800], italia:[-21.5500,-67.3700],
+  alota:[-21.4000,-67.6000], agustin:[-21.1500,-67.6800], chuvica:[-20.6500,-67.8000],
+  incahuasi:[-20.2420,-67.6260], colchani:[-20.3000,-66.9400], uyuni:[-20.4600,-66.8250],
+  sancris:[-21.1000,-67.2000],
+  sclap:[-33.3930,-70.7858],
+  scl:[-33.4372,-70.6506], tempo:[-33.4202,-70.6100], valpo:[-33.0472,-71.6127], vina:[-33.0245,-71.5518], casa:[-33.3200,-71.4100],
+  italiaSCL:[-33.4460,-70.6250], alameda:[-33.4537,-70.6837], cristobal:[-33.4255,-70.6330],
+  mvdap:[-34.8384,-56.0308], pde:[-34.9633,-54.9503], portpde:[-34.9585,-54.9470],
+  barra:[-34.9169,-54.8544], mant:[-34.9020,-54.8290], house:[-34.899132,-54.865143], capi:[-34.9145394,-54.8607181],
+  ji:[-34.8397,-54.6394], casap:[-34.9058,-55.0500]
+};
+const INROUTE=[P.anfap,P.baq,P.sierra,P.calama,P.sp];
+const BOL1=[P.sp,P.cajon,P.lblanca,P.lverde,P.dali,P.polques,P.sol,P.colorada,P.villamar];
+const BOL2=[P.villamar,P.italia,P.alota,P.agustin,P.chuvica];
+const BOL3=[P.chuvica,P.incahuasi,P.colchani,P.uyuni,P.sancris,P.alota,P.villamar];
+const BOL4=[P.villamar,P.colorada,P.sol,P.polques,P.cajon,P.sp];
+const MAPS=[];
+function baseLayers(){
+  const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+  const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    {subdomains:'abc',maxZoom:17,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM | &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
+  const sat=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom:18,attribution:'Imagery &copy; Esri, Maxar, Earthstar Geographics'});
+  const satRef=L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom:18,opacity:.92});
+  return {street:street, topo:topo, satellite:L.layerGroup([sat,satRef]), satRaw:sat};
+}
+function pin(c){return L.divIcon({className:'',html:'<div class="pin '+(c||'')+'"></div>',iconSize:[14,14],iconAnchor:[7,7]});}
+function mk(m,p,t,x,c){L.marker(p,{icon:pin(c),title:t}).addTo(m).bindPopup('<b>'+t+'</b>'+(x||''));}
+function mkmap(id,pts,pad){
+  const el=document.getElementById(id); if(!el) return null;
+  const m=L.map(id,{scrollWheelZoom:false,attributionControl:true,zoomSnap:0.25});
+  const L1=baseLayers(); L1.street.addTo(m);
+  L.control.layers({'Map':L1.street,'Terrain':L1.topo,'Satellite':L1.satellite},null,{position:'topright',collapsed:false}).addTo(m);
+  L.control.scale({imperial:true,metric:false,position:'bottomleft'}).addTo(m);
+  let fails=0;
+  L1.satRaw.on('tileerror',function(){
+    fails++;
+    if(fails>8 && m.hasLayer(L1.satellite)){
+      m.removeLayer(L1.satellite); L1.street.addTo(m);
+      const n=el.parentNode.querySelector('.tilewarn'); if(n) n.style.display='block';
+    }
+  });
+  const b=L.latLngBounds(pts); m.fitBounds(b,{padding:pad||[40,40]});
+  MAPS.push([m,b,pad||[40,40]]); return m;
+}
+function road(m,pts,c){L.polyline(pts,{color:c||'#B4562F',weight:4,opacity:.95}).addTo(m);}
+function back(m,pts,c){L.polyline(pts,{color:c||'#A65A6E',weight:2.5,opacity:.9,dashArray:'2 7'}).addTo(m);}
+function air(m,pts){L.polyline(pts,{color:'#1F3D4C',weight:2.5,opacity:.9,dashArray:'7 8'}).addTo(m);}
+const ROSE='#A65A6E', GREEN='#46786B';
+
+(function(){
+  const m=mkmap('m0',[[-20.0,-72.2],[-35.3,-53.9]],[24,24]); if(!m)return;
+  road(m,INROUTE); road(m,[P.sp,P.cjc]);
+  road(m,BOL1,ROSE); road(m,BOL2,ROSE); road(m,BOL3,ROSE); back(m,BOL4);
+  air(m,[P.cjc,P.sclap]); air(m,[P.sclap,P.mvdap]);
+  road(m,[P.mvdap,P.pde,P.house],GREEN);
+  mk(m,P.anfap,'Antofagasta airport','Land 4:45 a.m. on 19 Dec. Sixt car from 8:00 a.m.','stop');
+  mk(m,P.sp,'San Pedro de Atacama','19 to 23 Dec at Hotel Kimal. 7,900 ft. Back here on the 26th.');
+  mk(m,P.colorada,'Laguna Colorada','23 Dec. Flamingos on a red lake.','bol');
+  mk(m,P.incahuasi,'Salar de Uyuni','25 Dec. Sunrise on the salt flat.','bol');
+  mk(m,P.cjc,'Calama airport','26 Dec. Return the car by 4:00 p.m. LA147 to Santiago at 7:47 p.m.','stop');
+  mk(m,P.scl,'Santiago','26 to 29 Dec. 85 to 90 &deg;F by day.','sea');
+  mk(m,P.house,'Casa Verde, La Barra','29 Dec to 2 Jan. Airbnb.','home');
+  mk(m,P.mvdap,'Carrasco airport','Collect the car 29 Dec. Fly home 7:20 a.m. on 2 Jan.','stop');
+})();
+(function(){
+  const m=mkmap('m1',[P.anfap,P.tatio,P.misc,P.toco,P.cjc]); if(!m)return;
+  road(m,INROUTE); road(m,[P.sp,P.cjc]);
+  road(m,[P.sp,P.chaxa,P.misc],GREEN); road(m,[P.sp,P.tatio],GREEN); road(m,[P.sp,P.toco],GREEN);
+  road(m,[P.sp,P.luna],GREEN); road(m,[P.sp,P.cejar],GREEN); road(m,[P.sp,P.arco],GREEN);
+  mk(m,P.anfap,'Antofagasta airport','Land 4:45 a.m. on 19 Dec. Sixt car from 8:00 a.m. 200 mi, 4 h 30 min to San Pedro.','stop');
+  mk(m,P.port,'La Portada','Sea arch, 15 min from the terminal.','stop');
+  mk(m,P.sp,'San Pedro de Atacama','Hotel Kimal, 19 to 23 Dec. 7,900 ft. 75 to 80 &deg;F day, 40 to 45 &deg;F night.');
+  mk(m,P.luna,'Valle de la Luna','19 Dec. Walk the valley floor, sunset at Piedra del Coyote.','stop');
+  mk(m,P.chaxa,'Laguna Chaxa','20 Dec. Flamingos on the Salar de Atacama.','stop');
+  mk(m,P.misc,'Miscanti and Miniques','20 Dec. 13,780 ft. Piedras Rojas is nearby.');
+  mk(m,P.tatio,'El Tatio geysers','21 Dec. Self-drive, leave 4:30 a.m. 14,173 ft. 15 to 25 &deg;F at sunrise.');
+  mk(m,P.cejar,'Laguna Cejar','21 Dec, late afternoon. Salt float. Seal your electronics.','stop');
+  mk(m,P.toco,'Cerro Toco','22 Dec. 18,386 ft. Self-drive to about 17,000 ft.');
+  mk(m,P.arco,'Valle del Arcoiris','Optional. Gravel for the last stretch.','stop');
+  mk(m,P.cjc,'Calama airport (CJC)','26 Dec. Return the car by 4:00 p.m. 62 mi, 1 h 30 min from San Pedro.','stop');
+})();
+(function(){
+  const m=mkmap('m2',[[-20.15,-68.30],[-22.95,-66.75]],[24,24]); if(!m)return;
+  road(m,BOL1,ROSE); road(m,BOL2,'#C27C8E'); road(m,BOL3,ROSE); back(m,BOL4,'#6B7A72');
+  mk(m,P.sp,'San Pedro de Atacama','Meet 6:40 a.m. on 23 Dec. Back about noon on 26 Dec.');
+  mk(m,P.cajon,'Hito Cajon','Bolivian border post. 14,700 ft. Breakfast and the change to a 4x4.','stop');
+  mk(m,P.lverde,'Laguna Blanca and Laguna Verde','Day 1. Under the Licancabur volcano.','bol');
+  mk(m,P.polques,'Polques hot springs','Day 1. Bring a swimsuit.','bol');
+  mk(m,P.sol,'Sol de Manana geysers','Day 1. About 16,000 ft, the highest point of the tour.','bol');
+  mk(m,P.colorada,'Laguna Colorada','Day 1. Red water and flamingos.','bol');
+  mk(m,P.villamar,'Villa Mar','Nights 1 and 3. Refuge at about 12,800 ft.','home');
+  mk(m,P.italia,'Italia Perdida and Anaconda Canyon','Day 2. Rock towers, lagoons, cave paintings.','bol');
+  mk(m,P.chuvica,'Puerto Chuvica','Night 2. Salt hostel on the edge of the salar.','home');
+  mk(m,P.incahuasi,'Incahuasi island','Day 3. Sunrise on the salar, then giant cactus.','bol');
+  mk(m,P.colchani,'Colchani','Day 3. Salt workshops and the salt museum.','bol');
+  mk(m,P.uyuni,'Uyuni and the train cemetery','Day 3, about 2:00 p.m. Cash machines and signal.','bol');
+})();
+(function(){
+  const m=mkmap('m3',[P.valpo,P.vina,P.scl,P.casa,P.sclap,P.italiaSCL,P.tempo]); if(!m)return;
+  road(m,[P.tempo,P.casa,P.vina],GREEN);
+  mk(m,P.tempo,'Hotel Tempo Rent','26 to 29 Dec. Two-bedroom apartment. Los Leones metro.','home');
+  mk(m,P.scl,'Lastarria','Bars and restaurants. 10 min by Uber from the apartment.','sea');
+  mk(m,P.cristobal,'Cerro San Cristobal','27 Dec. Funicular to the top.','stop');
+  mk(m,P.italiaSCL,'Barrio Italia','27 Dec. Courtyards and long lunches.','stop');
+  mk(m,P.vina,'Vina del Mar','28 Dec. Beach and seafront, last stop of the tour.','sea');
+  mk(m,P.valpo,'Valparaiso','15 min past Vina del Mar. Ask the tour to add it.','stop');
+  mk(m,P.casa,'Casablanca Valley','28 Dec. Winery tastings on the guided tour.','stop');
+  mk(m,P.sclap,'Santiago airport (SCL)','Land 9:51 p.m. on 26 Dec. LA406 to Montevideo at 8:40 a.m. on 29 Dec.','stop');
+})();
+(function(){
+  const m=mkmap('m4',[P.mvdap,P.ji,P.pde,P.house]); if(!m)return;
+  road(m,[P.mvdap,P.casap,P.pde,P.capi,P.house]);
+  road(m,[P.capi,P.mant,P.ji],GREEN);
+  mk(m,P.house,'Casa Verde','29 Dec to 2 Jan. Check in after 3:00 p.m. Smart lock. 29 min walk to the La Barra bars.','home');
+  mk(m,P.mvdap,'Carrasco airport (MVD)','Land 10:53 a.m. on 29 Dec, collect the Localiza car. Return it by 5:00 a.m. on 2 Jan. 75 mi, 1 h 46 min to the house.','stop');
+  mk(m,P.portpde,'Punta del Este port','Fireworks at midnight on 31 Dec. Boats to Isla de Lobos.','sea');
+  mk(m,P.capi,'La Barra bars','Capi Bar, Mar de Fondo and the main cluster. 29 min walk from the house.','stop');
+  mk(m,P.mant,'Manantiales','Beach clubs by day.','stop');
+  mk(m,P.ji,'Jose Ignacio','40 min east of Punta. Long lunch.','stop');
+  mk(m,P.casap,'Casapueblo','Punta Ballena. Sunset. The big clubs are on this hill.','stop');
+})();
+
+function revealHash(){
+  const id=location.hash.slice(1); if(!id) return;
+  const el=document.getElementById(id); if(!el) return;
+  let p=el.parentElement;
+  while(p){ if(p.tagName==='DETAILS' && !p.open) p.open=true; p=p.parentElement; }
+  setTimeout(()=>el.scrollIntoView({block:'start'}),40);
+}
+window.addEventListener('hashchange',revealHash);
+revealHash();
+document.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{
+  if(d.open)setTimeout(()=>MAPS.forEach(([m,b,p])=>{m.invalidateSize();m.fitBounds(b,{padding:p});}),80);
+}));
+</script>
+<div id="offline-note" style="display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#1F2421;color:#EDEFEA;font:13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 14px;border-radius:999px;z-index:9999;opacity:.92;white-space:nowrap">Offline: showing the saved copy</div>
+<script>
+(function(){
+  function note(){var n=document.getElementById('offline-note'); if(n) n.style.display=navigator.onLine?'none':'block';}
+  window.addEventListener('online',note); window.addEventListener('offline',note); note();
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>

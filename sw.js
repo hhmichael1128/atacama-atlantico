@@ -2,7 +2,7 @@
 // The page: network first, so updates show up; the saved copy when offline.
 // App files and Leaflet: saved on install.
 // Map tiles: saved as you view them (no bulk download), capped at MAX_TILES.
-const VERSION = '2026-12-20b';
+const VERSION = '2026-12-20c';
 const CORE = 'core-' + VERSION;
 const TILES = 'tiles-v1';
 const MAX_TILES = 3000;
